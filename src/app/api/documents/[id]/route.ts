@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { prisma } from "@/lib/db";
-import { getCurrentUser } from "@/lib/auth";
+import { getCurrentUser, logAction } from "@/lib/auth";
 
 /**
  * Téléchargement sécurisé d'un document.
@@ -14,7 +14,7 @@ export async function GET(_req: NextRequest, { params }: { params: Promise<{ id:
   const { id } = await params;
   const doc = await prisma.document.findUnique({
     where: { id },
-    include: { candidate: { include: { user: { select: { id: true } } } } },
+    include: { candidate: { include: { user: { select: { id: true, firstName: true, lastName: true } } } } },
   });
   if (!doc) return new NextResponse("Introuvable", { status: 404 });
 
@@ -37,6 +37,15 @@ export async function GET(_req: NextRequest, { params }: { params: Promise<{ id:
   if (!isOwner && !isTeam && !isAuthorizedCompany) {
     return new NextResponse("Accès refusé", { status: 403 });
   }
+
+  // §26 — traçabilité : chaque accès réussi est journalisé (qui, quel document, quand).
+  // Les noms sont copiés dans metadata pour survivre à une suppression du CV ou du compte.
+  await logAction(user.id, "DOCUMENT_DOWNLOAD", "document", doc.id, {
+    filename: doc.filename,
+    type: doc.type,
+    candidateId: doc.candidateId,
+    candidateName: `${doc.candidate.user.firstName} ${doc.candidate.user.lastName}`,
+  });
 
   return new NextResponse(new Uint8Array(doc.data), {
     headers: {
