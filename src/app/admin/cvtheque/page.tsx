@@ -34,7 +34,15 @@ export default async function AdminCvthequePage({ searchParams }: { searchParams
       where,
       orderBy: { updatedAt: "desc" },
       take: 60,
-      include: { user: { select: { firstName: true, lastName: true, status: true } } },
+      include: {
+        user: { select: { firstName: true, lastName: true, status: true } },
+        documents: {
+          where: { type: "CV" },
+          orderBy: [{ isPrimary: "desc" }, { createdAt: "desc" }],
+          take: 1,
+          select: { id: true, filename: true },
+        },
+      },
     }),
     prisma.candidateProfile.count({ where: { visibleInCvtheque: true } }),
   ]);
@@ -85,6 +93,17 @@ export default async function AdminCvthequePage({ searchParams }: { searchParams
                 ))}
               </div>
               <p className="mt-2 text-xs text-gray-400">{AVAILABILITY_LABELS[profile.availability]} · {profile.experienceYears} an(s)</p>
+              {profile.documents.length > 0 ? (
+                <a
+                  href={`/api/documents/${profile.documents[0].id}`}
+                  target="_blank"
+                  className="btn btn-outline-navy btn-sm mt-3"
+                >
+                  Voir le CV
+                </a>
+              ) : (
+                <p className="mt-2 text-xs text-gray-400">Aucun CV déposé</p>
+              )}
             </div>
           ))}
         </div>

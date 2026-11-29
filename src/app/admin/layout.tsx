@@ -15,6 +15,7 @@ const NAV: NavItem[] = [
   { href: "/admin/offres", label: "Offres", visibility: "commercial" },
   { href: "/admin/candidatures", label: "Candidatures", visibility: "commercial" },
   { href: "/admin/cvtheque", label: "CVthèque", visibility: "commercial" },
+  { href: "/admin/telechargements", label: "Téléchargements CV", visibility: "commercial" },
   { href: "/admin/formations", label: "Formations" },
   { href: "/admin/actualites", label: "Actualités" },
   { href: "/admin/devis", label: "Demandes de devis", visibility: "commercial" },
