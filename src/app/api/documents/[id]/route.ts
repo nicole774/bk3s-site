@@ -1,11 +1,14 @@
 import { NextRequest, NextResponse } from "next/server";
 import { prisma } from "@/lib/db";
 import { getCurrentUser, logAction } from "@/lib/auth";
+import { documentSignedUrl } from "@/lib/storage";
 
 /**
- * Téléchargement sécurisé d'un document.
+ * Téléchargement sécurisé d'un document stocké dans Supabase Storage (§24).
  * Accessible au propriétaire, à l'équipe BK3S, à l'entreprise concernée
  * (via une candidature) ou aux entreprises validées pour un CV visible en CVthèque.
+ * Après contrôle d'accès et journalisation (§26), le navigateur est redirigé
+ * vers une URL signée à durée limitée du bucket privé.
  */
 export async function GET(_req: NextRequest, { params }: { params: Promise<{ id: string }> }) {
   const user = await getCurrentUser();
@@ -38,6 +41,10 @@ export async function GET(_req: NextRequest, { params }: { params: Promise<{ id:
     return new NextResponse("Accès refusé", { status: 403 });
   }
 
+  if (!doc.storagePath) {
+    return new NextResponse("Fichier indisponible. Réessayez plus tard.", { status: 404 });
+  }
+
   // §26 — traçabilité : chaque accès réussi est journalisé (qui, quel document, quand).
   // Les noms sont copiés dans metadata pour survivre à une suppression du CV ou du compte.
   await logAction(user.id, "DOCUMENT_DOWNLOAD", "document", doc.id, {
@@ -47,11 +54,10 @@ export async function GET(_req: NextRequest, { params }: { params: Promise<{ id:
     candidateName: `${doc.candidate.user.firstName} ${doc.candidate.user.lastName}`,
   });
 
-  return new NextResponse(new Uint8Array(doc.data), {
-    headers: {
-      "Content-Type": doc.mimeType,
-      "Content-Disposition": `inline; filename="${encodeURIComponent(doc.filename)}"`,
-      "Cache-Control": "private, no-store",
-    },
+  // §24 — URL signée à durée limitée : un lien temporaire généré après le contrôle
+  // d'accès, inutilisable après expiration et impossible à partager durablement.
+  const signedUrl = await documentSignedUrl(doc.storagePath);
+  return NextResponse.redirect(signedUrl, {
+    headers: { "Cache-Control": "private, no-store" },
   });
 }

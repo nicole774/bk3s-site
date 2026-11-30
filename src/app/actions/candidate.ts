@@ -1,8 +1,10 @@
 "use server";
 
+import { randomUUID } from "crypto";
 import { revalidatePath } from "next/cache";
 import { prisma } from "@/lib/db";
 import { getCurrentUser, hashPassword, logAction, verifyPassword, destroySession } from "@/lib/auth";
+import { deleteCandidateDocuments, deleteDocumentFile, uploadDocumentFile } from "@/lib/storage";
 import { str, optionalStr, validateUpload, parseLines } from "@/lib/utils";
 import type { Availability } from "@prisma/client";
 
@@ -92,17 +94,28 @@ export async function uploadDocument(_prev: ProfileState, formData: FormData): P
   const data = new Uint8Array(await file.arrayBuffer());
   const hasPrimary = await prisma.document.findFirst({ where: { candidateId: user.candidateProfileId, type, isPrimary: true } });
 
-  await prisma.document.create({
+  // Chemin de stockage décidé avant l'écriture : {candidat}/{identifiant-aléatoire}
+  const storagePath = `${user.candidateProfileId}/${randomUUID()}`;
+  const doc = await prisma.document.create({
     data: {
       candidateId: user.candidateProfileId,
       type,
       filename: file.name,
       mimeType: file.type,
       size: file.size,
-      data,
+      storagePath,
       isPrimary: type === "CV" ? !hasPrimary : false,
     },
   });
+
+  // Envoi du fichier vers Supabase Storage ; en cas d'échec on annule la ligne
+  // en base pour ne pas laisser une fiche fantôme sans fichier.
+  try {
+    await uploadDocumentFile(storagePath, data, file.type || "application/octet-stream");
+  } catch (e) {
+    await prisma.document.delete({ where: { id: doc.id } });
+    return { error: e instanceof Error ? e.message : "Échec du dépôt du document." };
+  }
 
   await logAction(user.id, "DOCUMENT_UPLOAD", "document", undefined, { type, filename: file.name });
   revalidatePath("/candidat/cv");
@@ -117,6 +130,15 @@ export async function deleteDocument(_prev: ProfileState, formData: FormData): P
 
   const doc = await prisma.document.findUnique({ where: { id } });
   if (!doc || doc.candidateId !== user.candidateProfileId) return { error: "Document introuvable." };
+
+  // Le fichier quitte d'abord le stockage : on ne laisse pas d'objet orphelin (§26).
+  if (doc.storagePath) {
+    try {
+      await deleteDocumentFile(doc.storagePath);
+    } catch {
+      return { error: "Le fichier n'a pas pu être retiré du stockage. Réessayez." };
+    }
+  }
 
   await prisma.document.delete({ where: { id } });
   revalidatePath("/candidat/cv");
@@ -163,6 +185,8 @@ export async function deleteMyAccount(_prev: ProfileState, formData: FormData): 
   if (!confirm) return { error: "Merci de cocher la case de confirmation." };
 
   await logAction(user.id, "ACCOUNT_DELETE", "user", user.id);
+  // Les fichiers du candidat quittent le stockage avant la suppression en cascade des lignes (§26).
+  if (user.candidateProfileId) await deleteCandidateDocuments(user.candidateProfileId);
   await prisma.user.delete({ where: { id: user.id } });
   await destroySession();
   revalidatePath("/");
