@@ -139,7 +139,8 @@ model CandidateProfile {
   @@map("candidate_profiles")
 }
 
-// CV et pièces jointes stockés en base (bytea), servis avec contrôle d'accès.
+// CV et pièces jointes stockés dans Supabase Storage (bucket privé) et servis
+// via URLs signées à durée limitée — plus aucun binaire dans la base (§24).
 model Document {
   id          String           @id @default(cuid())
   candidateId String
@@ -148,7 +149,7 @@ model Document {
   filename    String
   mimeType    String
   size        Int
-  data        Bytes
+  storagePath String
   isPrimary   Boolean          @default(false)
   createdAt   DateTime         @default(now())
 
