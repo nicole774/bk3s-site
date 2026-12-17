@@ -2,17 +2,28 @@
 
 import { useActionState } from "react";
 
-import { createUser, saveFormation, saveArticle, type AdminState } from "@/app/actions/admin";
+import { createUser, resetUserPassword, saveFormation, saveArticle, type AdminState } from "@/app/actions/admin";
 import { SubmitButton } from "@/components/submit-button";
-import { Alert } from "@/components/ui";
+import { FormMessages } from "@/components/ui";
+
+export function ResetPasswordForm({ userId }: { userId: string }) {
+  const [state, action] = useActionState<AdminState, FormData>(resetUserPassword, null);
+
+  return (
+    <form action={action} className="space-y-2">
+      <input type="hidden" name="userId" value={userId} />
+      <SubmitButton className="btn-outline-navy btn-sm" pendingLabel="Génération…">Nouveau mot de passe</SubmitButton>
+      <FormMessages error={state?.error} success={state?.success} />
+    </form>
+  );
+}
 
 export function CreateUserForm() {
   const [state, action] = useActionState<AdminState, FormData>(createUser, null);
 
   return (
     <form action={action} className="space-y-4">
-      {state?.error ? <Alert>{state.error}</Alert> : null}
-      {state?.success ? <Alert tone="green">{state.success}</Alert> : null}
+      <FormMessages error={state?.error} success={state?.success} />
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-5">
         <input name="firstName" required placeholder="Prénom" className="input" aria-label="Prénom" />
         <input name="lastName" required placeholder="Nom" className="input" aria-label="Nom" />
@@ -50,8 +61,7 @@ export function FormationForm({ data }: { data: FormationFormData }) {
 
   return (
     <form action={action} className="space-y-4">
-      {state?.error ? <Alert>{state.error}</Alert> : null}
-      {state?.success ? <Alert tone="green">{state.success}</Alert> : null}
+      <FormMessages error={state?.error} success={state?.success} />
       {data.id ? <input type="hidden" name="id" value={data.id} /> : null}
       <div className="grid gap-4 sm:grid-cols-2">
         <div className="sm:col-span-2">
@@ -126,8 +136,7 @@ export function ArticleForm({ data }: { data: ArticleFormData }) {
 
   return (
     <form action={action} className="space-y-4">
-      {state?.error ? <Alert>{state.error}</Alert> : null}
-      {state?.success ? <Alert tone="green">{state.success}</Alert> : null}
+      <FormMessages error={state?.error} success={state?.success} />
       {data.id ? <input type="hidden" name="id" value={data.id} /> : null}
       <div className="grid gap-4 sm:grid-cols-3">
         <div className="sm:col-span-2">

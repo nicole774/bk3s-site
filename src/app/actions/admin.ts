@@ -1,9 +1,11 @@
 "use server";
 
+import { randomBytes } from "node:crypto";
 import { revalidatePath } from "next/cache";
 import { prisma } from "@/lib/db";
 import { getCurrentUser, hashPassword, logAction } from "@/lib/auth";
 import { notify } from "@/lib/notify";
+import { clearLoginFailures } from "@/lib/rate-limit";
 import { str, optionalStr, slugify } from "@/lib/utils";
 import { COMPANY_STATUS_LABELS } from "@/lib/constants";
 import type { OfferStatus, CompanyStatus, ContentStatus, RequestStatus, Role, UserStatus } from "@prisma/client";
@@ -120,6 +122,22 @@ export async function setUserRole(formData: FormData) {
   await prisma.user.update({ where: { id: targetId }, data: { role } });
   await logAction(user.id, "USER_ROLE_UPDATE", "user", targetId, { role });
   revalidatePath("/admin/utilisateurs");
+}
+
+/** Mot de passe oublié : l'admin génère un mot de passe temporaire, affiché une seule fois. */
+export async function resetUserPassword(_prev: AdminState, formData: FormData): Promise<AdminState> {
+  const user = await getCurrentUser();
+  if (!user || user.role !== "ADMIN") return { error: "Action non autorisée." };
+
+  const targetId = str(formData, "userId");
+  const target = await prisma.user.findUnique({ where: { id: targetId }, select: { email: true } });
+  if (!target) return { error: "Utilisateur introuvable. Rechargez la page et réessayez." };
+
+  const temporary = randomBytes(9).toString("base64url");
+  await prisma.user.update({ where: { id: targetId }, data: { passwordHash: await hashPassword(temporary) } });
+  await clearLoginFailures(target.email);
+  await logAction(user.id, "USER_PASSWORD_RESET", "user", targetId);
+  return { success: `Mot de passe temporaire pour ${target.email} : ${temporary} — transmettez-le à la personne, il ne sera plus affiché.` };
 }
 
 export async function createUser(_prev: AdminState, formData: FormData): Promise<AdminState> {

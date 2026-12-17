@@ -115,7 +115,7 @@ export async function login(_prev: AuthState, formData: FormData): Promise<AuthS
   const user = await prisma.user.findUnique({ where: { email } });
   if (!user || !(await verifyPassword(password, user.passwordHash))) {
     await recordFailedLogin(email, ipHash);
-    return { error: "E-mail ou mot de passe incorrect." };
+    return { error: "E-mail ou mot de passe incorrect. Vérifiez votre saisie, ou utilisez « Mot de passe oublié ? » pour retrouver l'accès à votre compte." };
   }
   if (user.status === "SUSPENDED") {
     return { error: "Votre compte est suspendu. Contactez-nous à contact@bk3sconsulting.com." };

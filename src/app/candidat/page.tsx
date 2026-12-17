@@ -108,7 +108,7 @@ export default async function CandidatDashboard() {
               ))}
             </ul>
           )}
-          <Link href="/candidat/notifications" className="mt-3 inline-block text-sm font-medium text-navy hover:text-gold">Tout voir →</Link>
+          <Link href="/candidat/notifications" className="mt-3 inline-block text-sm font-medium text-navy hover:text-gold-text">Tout voir →</Link>
         </div>
       </div>
 
@@ -135,7 +135,7 @@ export default async function CandidatDashboard() {
                 {applications.slice(0, 5).map((a) => (
                   <tr key={a.id} className="border-b border-gray-100">
                     <td className="td">
-                      <Link href={`/offres/${a.offer.id}`} className="font-medium text-navy hover:text-gold">{a.offer.title}</Link>
+                      <Link href={`/offres/${a.offer.id}`} className="font-medium text-navy hover:text-gold-text">{a.offer.title}</Link>
                       <span className="block text-xs text-gray-400">{CONTRACT_LABELS[a.offer.contractType]}</span>
                     </td>
                     <td className="td text-ink-soft">{a.offer.company.name}</td>
@@ -149,7 +149,7 @@ export default async function CandidatDashboard() {
                 ))}
               </tbody>
             </table>
-            <Link href="/candidat/candidatures" className="mt-3 inline-block text-sm font-medium text-navy hover:text-gold">Toutes mes candidatures →</Link>
+            <Link href="/candidat/candidatures" className="mt-3 inline-block text-sm font-medium text-navy hover:text-gold-text">Toutes mes candidatures →</Link>
           </div>
         )}
       </div>

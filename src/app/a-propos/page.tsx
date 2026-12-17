@@ -58,7 +58,7 @@ export default function AProposPage() {
       <section className="bg-navy py-16 text-white">
         <div className="container-bk">
           <div className="mx-auto max-w-2xl text-center">
-            <p className="eyebrow">Notre identité</p>
+            <p className="eyebrow text-gold-light">Notre identité</p>
             <h2 className="section-title mt-2 text-white">Les trois dimensions du « 3S »</h2>
             <p className="mt-3 text-white/75">
               Notre nom porte notre méthode : trois dimensions complémentaires qui structurent chacune de nos
@@ -94,7 +94,7 @@ export default function AProposPage() {
               ["Résultats", "Des solutions durables, mesurables et orientées performance."],
             ].map(([title, text]) => (
               <div key={title} className="card text-center">
-                <span className="mx-auto flex h-10 w-10 items-center justify-center rounded-full bg-gold/15 font-display text-gold">✓</span>
+                <span className="mx-auto flex h-10 w-10 items-center justify-center rounded-full bg-gold/15 font-display text-gold-text">✓</span>
                 <h3 className="mt-3 text-navy">{title}</h3>
                 <p className="mt-2 text-sm text-ink-soft">{text}</p>
               </div>

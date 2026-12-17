@@ -76,7 +76,7 @@ export default async function EntrepriseDashboard() {
             ))}
           </ul>
         )}
-        <Link href="/entreprise/candidatures" className="mt-3 inline-block text-sm font-medium text-navy hover:text-gold">Toutes les candidatures →</Link>
+        <Link href="/entreprise/candidatures" className="mt-3 inline-block text-sm font-medium text-navy hover:text-gold-text">Toutes les candidatures →</Link>
       </div>
     </>
   );

@@ -62,13 +62,13 @@ export default async function AdminApplicationsPage({ searchParams }: { searchPa
                       {a.candidate.user.firstName} {a.candidate.user.lastName}
                     </td>
                     <td className="td">
-                      <Link href={`/offres/${a.offer.id}`} className="text-navy hover:text-gold">{a.offer.title}</Link>
+                      <Link href={`/offres/${a.offer.id}`} className="text-navy hover:text-gold-text">{a.offer.title}</Link>
                     </td>
                     <td className="td text-ink-soft">{a.offer.company.name}</td>
                     <td className="td text-ink-soft">{formatDate(a.createdAt)}</td>
                     <td className="td">
                       {a.documentId ? (
-                        <a href={`/api/documents/${a.documentId}`} target="_blank" className="text-navy underline hover:text-gold">CV</a>
+                        <a href={`/api/documents/${a.documentId}`} target="_blank" className="text-navy underline hover:text-gold-text">CV</a>
                       ) : (
                         "—"
                       )}

@@ -4,7 +4,7 @@ import { ROLE_LABELS } from "@/lib/constants";
 import { formatDate } from "@/lib/utils";
 import { Badge, EmptyState } from "@/components/ui";
 import { DashboardTitle } from "@/components/dashboard-shell";
-import { CreateUserForm } from "@/components/admin-forms";
+import { CreateUserForm, ResetPasswordForm } from "@/components/admin-forms";
 import { setUserStatus, setUserRole } from "@/app/actions/admin";
 
 type Search = { q?: string; role?: string };
@@ -103,6 +103,7 @@ export default async function AdminUsersPage({ searchParams }: { searchParams: P
                     {isAdmin ? (
                       <td className="td">
                         {user.id !== me.id ? (
+                          <div className="flex flex-col items-start gap-2">
                           <form action={setUserStatus}>
                             <input type="hidden" name="userId" value={user.id} />
                             <input type="hidden" name="status" value={user.status === "ACTIVE" ? "SUSPENDED" : "ACTIVE"} />
@@ -110,6 +111,8 @@ export default async function AdminUsersPage({ searchParams }: { searchParams: P
                               {user.status === "ACTIVE" ? "Suspendre" : "Réactiver"}
                             </button>
                           </form>
+                          <ResetPasswordForm userId={user.id} />
+                          </div>
                         ) : (
                           <span className="text-xs text-gray-400">Vous</span>
                         )}

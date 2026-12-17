@@ -20,11 +20,11 @@ export default function ConnexionPage() {
           </div>
           <p className="mt-6 text-center text-sm text-ink-soft">
             Pas encore de compte ?{" "}
-            <Link href="/inscription" className="font-semibold text-navy hover:text-gold">
+            <Link href="/inscription" className="font-semibold text-navy hover:text-gold-text">
               Créer un compte candidat
             </Link>{" "}
             ou{" "}
-            <Link href="/inscription-entreprise" className="font-semibold text-navy hover:text-gold">
+            <Link href="/inscription-entreprise" className="font-semibold text-navy hover:text-gold-text">
               entreprise
             </Link>
           </p>

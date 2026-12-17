@@ -69,7 +69,7 @@ export default async function AdminOffersPage({ searchParams }: { searchParams: 
                 {offers.map((offer) => (
                   <tr key={offer.id} className="border-b border-gray-100">
                     <td className="td">
-                      <Link href={`/offres/${offer.id}`} className="font-medium text-navy hover:text-gold">{offer.title}</Link>
+                      <Link href={`/offres/${offer.id}`} className="font-medium text-navy hover:text-gold-text">{offer.title}</Link>
                       <span className="block text-xs text-gray-400">{offer.reference}</span>
                     </td>
                     <td className="td text-ink-soft">{offer.company.name}</td>

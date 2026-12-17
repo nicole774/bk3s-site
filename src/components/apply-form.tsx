@@ -5,7 +5,7 @@ import Link from "next/link";
 
 import { applyToOffer, toggleFavorite, type ApplyState } from "@/app/actions/offers";
 import { SubmitButton } from "@/components/submit-button";
-import { Alert } from "@/components/ui";
+import { Alert, FormMessages } from "@/components/ui";
 import { formatFileSize } from "@/lib/utils";
 
 type Doc = { id: string; filename: string; size: number; isPrimary: boolean };
@@ -25,8 +25,7 @@ export function ApplyForm({ offerId, documents }: { offerId: string; documents: 
 
   return (
     <form action={action} className="space-y-4">
-      {state?.error ? <Alert>{state.error}</Alert> : null}
-      {state?.success ? <Alert tone="green">{state.success}</Alert> : null}
+      <FormMessages error={state?.error} success={state?.success} />
       <input type="hidden" name="offerId" value={offerId} />
       <div>
         <span className="label">CV à transmettre *</span>
@@ -36,7 +35,7 @@ export function ApplyForm({ offerId, documents }: { offerId: string; documents: 
               <input type="radio" name="documentId" value={doc.id} defaultChecked={doc.id === primary.id} required />
               <span className="font-medium">{doc.filename}</span>
               <span className="text-gray-400">({formatFileSize(doc.size)})</span>
-              {doc.isPrimary ? <span className="ml-auto text-xs text-gold">CV principal</span> : null}
+              {doc.isPrimary ? <span className="ml-auto text-xs text-gold-text">CV principal</span> : null}
             </label>
           ))}
         </div>
