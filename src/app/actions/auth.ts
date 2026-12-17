@@ -51,7 +51,7 @@ export async function registerCandidate(_prev: AuthState, formData: FormData): P
   });
 
   await notifyAdminTeam("Nouvelle inscription candidat", `${firstName} ${lastName} (${email})`, "/admin/utilisateurs");
-  await createSession(user.id, user.role);
+  await createSession(user.id, user.role, user.passwordHash);
   redirect("/candidat");
 }
 
@@ -96,7 +96,7 @@ export async function registerCompany(_prev: AuthState, formData: FormData): Pro
   });
 
   await notifyAdminTeam("Nouvelle entreprise à valider", `${name} (${email})`, "/admin/entreprises");
-  await createSession(user.id, user.role);
+  await createSession(user.id, user.role, user.passwordHash);
   redirect("/entreprise");
 }
 
@@ -115,14 +115,14 @@ export async function login(_prev: AuthState, formData: FormData): Promise<AuthS
   const user = await prisma.user.findUnique({ where: { email } });
   if (!user || !(await verifyPassword(password, user.passwordHash))) {
     await recordFailedLogin(email, ipHash);
-    return { error: "E-mail ou mot de passe incorrect." };
+    return { error: "E-mail ou mot de passe incorrect. Vérifiez votre saisie, ou utilisez « Mot de passe oublié ? » pour retrouver l'accès à votre compte." };
   }
   if (user.status === "SUSPENDED") {
     return { error: "Votre compte est suspendu. Contactez-nous à contact@bk3sconsulting.com." };
   }
 
   await clearLoginFailures(email);
-  await createSession(user.id, user.role);
+  await createSession(user.id, user.role, user.passwordHash);
 
   if (next.startsWith("/") && !next.startsWith("//")) redirect(next);
   redirect(ROLE_HOME[user.role] ?? "/");

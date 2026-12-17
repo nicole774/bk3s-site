@@ -13,7 +13,7 @@ import {
   type ProfileState,
 } from "@/app/actions/candidate";
 import { SubmitButton } from "@/components/submit-button";
-import { Alert } from "@/components/ui";
+import { FormMessages } from "@/components/form-messages";
 import { AVAILABILITY_LABELS, EDUCATION_LEVELS, SECTORS } from "@/lib/constants";
 import { Availability } from "@prisma/client";
 
@@ -41,8 +41,7 @@ export function ProfileForm({ data }: { data: ProfileFormData }) {
 
   return (
     <form action={action} className="space-y-8">
-      {state?.error ? <Alert>{state.error}</Alert> : null}
-      {state?.success ? <Alert tone="green">{state.success}</Alert> : null}
+      <FormMessages state={state} />
 
       <fieldset className="space-y-4">
         <legend className="mb-2 text-sm font-semibold uppercase tracking-wider text-navy">Informations personnelles</legend>
@@ -179,8 +178,7 @@ export function CvUploadForm() {
 
   return (
     <form action={action} className="space-y-3">
-      {state?.error ? <Alert>{state.error}</Alert> : null}
-      {state?.success ? <Alert tone="green">{state.success}</Alert> : null}
+      <FormMessages state={state} />
       <div className="grid gap-3 sm:grid-cols-[1fr_180px]">
         <input type="file" name="file" required accept=".pdf,.doc,.docx" className="input py-1.5" aria-label="Fichier" />
         <select name="type" className="input" defaultValue="CV" aria-label="Type de document">
@@ -229,8 +227,7 @@ export function ChangePasswordForm() {
   const [state, action] = useActionState<ProfileState, FormData>(changePassword, null);
   return (
     <form action={action} className="space-y-4">
-      {state?.error ? <Alert>{state.error}</Alert> : null}
-      {state?.success ? <Alert tone="green">{state.success}</Alert> : null}
+      <FormMessages state={state} />
       <div>
         <label htmlFor="current" className="label">Mot de passe actuel</label>
         <input id="current" name="current" type="password" required autoComplete="current-password" className="input" />
@@ -254,7 +251,7 @@ export function DeleteAccountForm() {
   const [state, action] = useActionState<ProfileState, FormData>(deleteMyAccount, null);
   return (
     <form action={action} className="space-y-4">
-      {state?.error ? <Alert>{state.error}</Alert> : null}
+      <FormMessages state={state} />
       <p className="text-sm text-ink-soft">
         La suppression de votre compte entraîne la suppression définitive de votre profil, de vos CV et de vos
         candidatures. Cette action est irréversible.

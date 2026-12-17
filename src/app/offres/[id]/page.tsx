@@ -244,7 +244,7 @@ export default async function OffreDetailPage({ params }: Props) {
             </div>
 
             <div className="card bg-navy text-white">
-              <p className="eyebrow">Recrutement par BK3S</p>
+              <p className="eyebrow text-gold-light">Recrutement par BK3S</p>
               <p className="mt-2 text-sm text-white/80">
                 Cette offre est gérée par BK Dimension 3S Consulting. Les candidatures sont traitées avec
                 confidentialité et professionnalisme.

@@ -3,7 +3,7 @@
 import { randomUUID } from "crypto";
 import { revalidatePath } from "next/cache";
 import { prisma } from "@/lib/db";
-import { getCurrentUser, hashPassword, logAction, verifyPassword, destroySession } from "@/lib/auth";
+import { createSession, getCurrentUser, hashPassword, logAction, verifyPassword, destroySession } from "@/lib/auth";
 import { deleteCandidateDocuments, deleteDocumentFile, uploadDocumentFile } from "@/lib/storage";
 import { str, optionalStr, validateUpload, parseLines } from "@/lib/utils";
 import type { Availability } from "@prisma/client";
@@ -207,7 +207,10 @@ export async function changePassword(_prev: ProfileState, formData: FormData): P
   if (next.length < 8) return { error: "Le nouveau mot de passe doit contenir au moins 8 caractères." };
   if (next !== confirm) return { error: "Les deux mots de passe ne correspondent pas." };
 
-  await prisma.user.update({ where: { id: user.id }, data: { passwordHash: await hashPassword(next) } });
+  const passwordHash = await hashPassword(next);
+  await prisma.user.update({ where: { id: user.id }, data: { passwordHash } });
+  // Les autres sessions sont invalidées ; celle-ci est renouvelée pour rester connecté.
+  await createSession(user.id, user.role, passwordHash);
   await logAction(user.id, "PASSWORD_CHANGE", "user", user.id);
   return { success: "Mot de passe modifié avec succès." };
 }

@@ -45,8 +45,14 @@ export default async function RootLayout({ children }: { children: React.ReactNo
   return (
     <html lang="fr" className={`${fraunces.variable} ${workSans.variable} h-full antialiased`} suppressHydrationWarning>
       <body className="flex min-h-full flex-col">
+        <a
+          href="#contenu"
+          className="sr-only focus:not-sr-only focus:fixed focus:top-2 focus:left-2 focus:z-50 focus:rounded-md focus:bg-white focus:px-4 focus:py-2 focus:text-sm focus:font-semibold focus:text-navy focus:shadow-lg"
+        >
+          Aller au contenu
+        </a>
         <SiteHeader user={user ? { firstName: user.firstName, role: user.role } : null} />
-        <main className="flex-1">{children}</main>
+        <main id="contenu" tabIndex={-1} className="flex-1 outline-none">{children}</main>
         <SiteFooter />
       </body>
     </html>

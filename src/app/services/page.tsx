@@ -24,7 +24,7 @@ export default function ServicesPage() {
         <div className="container-bk grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
           {SERVICES.map((service, i) => (
             <a key={service.slug} href={`#${service.slug}`} className="card transition-shadow hover:border-gold/60 hover:shadow-md">
-              <span className="font-display text-sm font-semibold text-gold">0{i + 1}</span>
+              <span className="font-display text-sm font-semibold text-gold-text">0{i + 1}</span>
               <h2 className="mt-2 text-lg font-semibold text-navy">{service.name}</h2>
               <p className="mt-2 text-sm text-ink-soft">{service.short}</p>
             </a>
@@ -68,7 +68,7 @@ export default function ServicesPage() {
 
       <section className="bg-navy py-14 text-center text-white">
         <div className="container-bk">
-          <p className="eyebrow">Votre partenaire de confiance</p>
+          <p className="eyebrow text-gold-light">Votre partenaire de confiance</p>
           <h2 className="section-title mt-2 text-white">Un besoin spécifique ?</h2>
           <p className="mx-auto mt-3 max-w-lg text-white/75">
             Décrivez-nous votre projet, nous vous proposons une solution adaptée.

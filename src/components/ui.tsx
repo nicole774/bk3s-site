@@ -3,7 +3,7 @@ import { cn } from "@/lib/utils";
 /** Badge de statut générique : associe une valeur à un style et un libellé FR. */
 const TONES = {
   gray: "bg-gray-100 text-gray-700 ring-gray-200",
-  gold: "bg-gold/10 text-gold ring-gold/30",
+  gold: "bg-gold/10 text-gold-text ring-gold/30",
   navy: "bg-navy/10 text-navy ring-navy/20",
   green: "bg-emerald-50 text-emerald-700 ring-emerald-200",
   red: "bg-red-50 text-red-700 ring-red-200",
@@ -55,3 +55,4 @@ export function Alert({ tone = "red", children }: { tone?: "red" | "green" | "am
   } as const;
   return <div className={cn("rounded-md border px-4 py-3 text-sm", styles[tone])}>{children}</div>;
 }
+

@@ -49,8 +49,9 @@ export function SiteHeader({ user }: { user: { firstName: string; role: string }
 
       <div className="container-bk flex items-center justify-between gap-4 py-3">
         <Link href="/" className="flex shrink-0 items-center gap-3" onClick={() => setOpen(false)}>
-          <Image src="/logo.jpeg" alt="Logo BK Dimension 3S Consulting" width={48} height={48} className="h-12 w-12 rounded-full object-cover ring-2 ring-gold/60" />
-          <span className="leading-tight">
+          <Image src="/logo.jpeg" alt="" width={48} height={48} className="h-12 w-12 rounded-full object-cover ring-2 ring-gold/60" />
+          {/* Entre lg et xl, seul le rond du logo s'affiche pour laisser la place au menu. */}
+          <span className="leading-tight lg:max-xl:sr-only">
             <span className="block font-display text-lg font-semibold">BK Dimension</span>
             <span className="block text-xs font-medium tracking-[0.18em] text-gold-light uppercase">3S Consulting</span>
           </span>
@@ -62,7 +63,7 @@ export function SiteHeader({ user }: { user: { firstName: string; role: string }
               key={item.href}
               href={item.href}
               className={cn(
-                "rounded-md px-3 py-2 text-sm font-medium text-white/80 transition-colors hover:bg-white/10 hover:text-white",
+                "whitespace-nowrap rounded-md px-2 py-2 text-sm font-medium text-white/80 transition-colors hover:bg-white/10 hover:text-white",
                 (item.href === "/" ? pathname === "/" : pathname.startsWith(item.href)) && "bg-white/10 text-gold-light",
               )}
             >
@@ -78,10 +79,10 @@ export function SiteHeader({ user }: { user: { firstName: string; role: string }
             </Link>
           ) : (
             <>
-              <Link href="/connexion" className="btn btn-outline btn-sm">
+              <Link href="/connexion" className="btn btn-outline btn-sm whitespace-nowrap">
                 Connexion
               </Link>
-              <Link href="/inscription" className="btn btn-gold btn-sm">
+              <Link href="/inscription" className="btn btn-gold btn-sm whitespace-nowrap">
                 Déposer mon CV
               </Link>
             </>
@@ -89,6 +90,7 @@ export function SiteHeader({ user }: { user: { firstName: string; role: string }
         </div>
 
         <button
+          type="button"
           className="rounded-md p-2 text-white lg:hidden"
           onClick={() => setOpen(!open)}
           aria-label={open ? "Fermer le menu" : "Ouvrir le menu"}

@@ -21,7 +21,7 @@ export default function InscriptionEntreprisePage() {
           </div>
           <p className="mt-6 text-center text-sm text-ink-soft">
             Vous êtes un candidat ?{" "}
-            <Link href="/inscription" className="font-semibold text-navy hover:text-gold">
+            <Link href="/inscription" className="font-semibold text-navy hover:text-gold-text">
               Créer un compte candidat
             </Link>
           </p>

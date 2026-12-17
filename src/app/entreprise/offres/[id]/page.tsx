@@ -87,7 +87,7 @@ export default async function EditOfferPage({ params }: Props) {
                     <td className="td text-ink-soft">{formatDate(a.createdAt)}</td>
                     <td className="td">
                       {a.documentId ? (
-                        <a href={`/api/documents/${a.documentId}`} target="_blank" className="text-navy underline hover:text-gold">Voir le CV</a>
+                        <a href={`/api/documents/${a.documentId}`} target="_blank" className="text-navy underline hover:text-gold-text">Voir le CV</a>
                       ) : (
                         "—"
                       )}

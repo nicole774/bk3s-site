@@ -25,7 +25,7 @@ export default async function AccueilPage() {
       <section className="bg-navy-deep text-white">
         <div className="container-bk grid items-center gap-10 py-16 lg:grid-cols-2 lg:py-24">
           <div>
-            <p className="eyebrow">{SITE.slogan}</p>
+            <p className="eyebrow text-gold-light">{SITE.slogan}</p>
             <h1 className="mt-3 text-4xl font-semibold leading-tight sm:text-5xl">
               Des solutions RH sur mesure pour votre réussite
             </h1>
@@ -34,7 +34,7 @@ export default async function AccueilPage() {
               à vos besoins et propulser vos projets, à Ouagadougou et partout au Burkina Faso.
             </p>
             <div className="mt-6 flex flex-wrap gap-3">
-              <Link href="/offres" className="btn btn-gold">Rechercher une offre</Link>
+              <Link href="/offres" className="btn btn-gold">Voir toutes les offres</Link>
               <Link href="/inscription" className="btn btn-outline">Déposer mon CV</Link>
               <Link href="/inscription-entreprise" className="btn btn-outline">Publier une offre</Link>
             </div>
@@ -116,7 +116,7 @@ export default async function AccueilPage() {
           <div className="mt-10 grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
             {SERVICES.slice(0, 4).map((service, i) => (
               <Link key={service.slug} href={`/services#${service.slug}`} className="card group transition-shadow hover:border-gold/60 hover:shadow-md">
-                <span className="font-display text-sm font-semibold text-gold">0{i + 1}</span>
+                <span className="font-display text-sm font-semibold text-gold-text">0{i + 1}</span>
                 <h3 className="mt-2 text-lg font-semibold text-navy">{service.name}</h3>
                 <p className="mt-2 text-sm text-ink-soft">{service.short}</p>
               </Link>
@@ -157,7 +157,7 @@ export default async function AccueilPage() {
       <section className="bg-navy py-16 text-white">
         <div className="container-bk grid items-center gap-10 lg:grid-cols-2">
           <div>
-            <p className="eyebrow">Notre approche</p>
+            <p className="eyebrow text-gold-light">Notre approche</p>
             <h2 className="section-title mt-2 text-white">Trois dimensions, une seule ambition : votre succès</h2>
             <p className="mt-4 text-white/75">
               Notre identité repose sur trois piliers indissociables : le <strong>Savoir</strong>, le{" "}

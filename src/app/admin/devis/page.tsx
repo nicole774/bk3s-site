@@ -47,7 +47,7 @@ export default async function AdminDevisPage() {
               <p className="mt-3 text-sm"><strong className="text-navy">Prestation demandée :</strong> {request.service}{request.deadline ? ` · Délai : ${request.deadline}` : ""}</p>
               <p className="mt-2 whitespace-pre-line text-sm text-ink-soft">{request.description}</p>
               {request.attachmentData ? (
-                <a href={`/api/attachments/${request.id}`} target="_blank" className="mt-3 inline-block text-sm font-medium text-navy underline hover:text-gold">
+                <a href={`/api/attachments/${request.id}`} target="_blank" className="mt-3 inline-block text-sm font-medium text-navy underline hover:text-gold-text">
                   Pièce jointe : {request.attachmentName}
                 </a>
               ) : null}

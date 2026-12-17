@@ -7,16 +7,21 @@ import { useSearchParams } from "next/navigation";
 import { login, registerCandidate, registerCompany, type AuthState } from "@/app/actions/auth";
 import { SubmitButton } from "@/components/submit-button";
 import { Alert } from "@/components/ui";
+import { FormMessages } from "@/components/form-messages";
 import { SECTORS } from "@/lib/constants";
 
 export function LoginForm() {
   const [state, action] = useActionState<AuthState, FormData>(login, null);
   const params = useSearchParams();
   const next = params.get("next") ?? "";
+  const sessionExpired = params.get("session") === "expiree";
 
   return (
     <form action={action} className="space-y-4">
-      {state?.error ? <Alert>{state.error}</Alert> : null}
+      {sessionExpired && !state ? (
+        <Alert tone="amber">Votre session a expiré ou votre mot de passe a changé. Reconnectez-vous pour continuer.</Alert>
+      ) : null}
+      <FormMessages state={state} />
       <input type="hidden" name="next" value={next} />
       <div>
         <label htmlFor="email" className="label">Adresse e-mail</label>
@@ -24,7 +29,12 @@ export function LoginForm() {
       </div>
       <div>
         <label htmlFor="password" className="label">Mot de passe</label>
-        <input id="password" name="password" type="password" required autoComplete="current-password" className="input" placeholder="••••••••" />
+        <input id="password" name="password" type="password" required autoComplete="current-password" className="input" />
+        <p className="mt-2 text-right text-sm">
+          <Link href="/mot-de-passe-oublie" className="font-medium text-navy underline underline-offset-2 hover:text-gold-text">
+            Mot de passe oublié&nbsp;?
+          </Link>
+        </p>
       </div>
       <SubmitButton className="btn-gold w-full" pendingLabel="Connexion…">Se connecter</SubmitButton>
       <p className="text-center text-xs text-gray-500">
@@ -39,7 +49,7 @@ export function CandidateRegisterForm() {
 
   return (
     <form action={action} className="space-y-4">
-      {state?.error ? <Alert>{state.error}</Alert> : null}
+      <FormMessages state={state} />
       <div className="grid gap-4 sm:grid-cols-2">
         <div>
           <label htmlFor="firstName" className="label">Prénom *</label>
@@ -100,7 +110,7 @@ export function CompanyRegisterForm() {
 
   return (
     <form action={action} className="space-y-4">
-      {state?.error ? <Alert>{state.error}</Alert> : null}
+      <FormMessages state={state} />
 
       <fieldset className="space-y-4">
         <legend className="mb-2 text-sm font-semibold uppercase tracking-wider text-navy">Votre entreprise</legend>

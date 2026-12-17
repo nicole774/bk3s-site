@@ -36,7 +36,7 @@ export function SiteFooter() {
           <h4 className="text-gold-light">Espaces en ligne</h4>
           <ul className="mt-4 space-y-2 text-sm text-white/70">
             <li><Link href="/inscription" className="hover:text-gold-light">Créer un compte candidat</Link></li>
-            <li><Link href="/connexion" className="hover:text-gold-light">Espace candidat</Link></li>
+            <li><Link href="/connexion" className="hover:text-gold-light">Connexion</Link></li>
             <li><Link href="/inscription-entreprise" className="hover:text-gold-light">Créer un compte entreprise</Link></li>
             <li><Link href="/devis" className="hover:text-gold-light">Demander un devis</Link></li>
             <li><Link href="/politique-confidentialite" className="hover:text-gold-light">Politique de confidentialité</Link></li>
