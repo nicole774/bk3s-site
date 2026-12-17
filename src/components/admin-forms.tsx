@@ -1,19 +1,50 @@
 "use client";
 
-import { useActionState } from "react";
+import { useActionState, useState } from "react";
 
 import { createUser, resetUserPassword, saveFormation, saveArticle, type AdminState } from "@/app/actions/admin";
 import { SubmitButton } from "@/components/submit-button";
-import { FormMessages } from "@/components/ui";
+import { FormMessages } from "@/components/form-messages";
 
-export function ResetPasswordForm({ userId }: { userId: string }) {
+export function ResetPasswordForm({ userId, email }: { userId: string; email: string }) {
   const [state, action] = useActionState<AdminState, FormData>(resetUserPassword, null);
+  const [confirming, setConfirming] = useState(false);
+  // Le mot de passe temporaire reste affiché jusqu'à ce que l'admin le masque.
+  const [hidden, setHidden] = useState(false);
+  const [previous, setPrevious] = useState(state);
+  if (state !== previous) {
+    setPrevious(state);
+    setHidden(false);
+    setConfirming(false);
+  }
 
   return (
-    <form action={action} className="space-y-2">
+    <form action={action} className="max-w-xs space-y-2">
       <input type="hidden" name="userId" value={userId} />
-      <SubmitButton className="btn-outline-navy btn-sm" pendingLabel="Génération…">Nouveau mot de passe</SubmitButton>
-      <FormMessages error={state?.error} success={state?.success} />
+      {confirming ? (
+        <div className="space-y-2 rounded-md border border-amber-200 bg-amber-50 p-3 text-xs text-amber-900">
+          <p>
+            Remplacer le mot de passe de <strong className="break-all">{email}</strong> ? L&apos;ancien ne fonctionnera
+            plus et ses sessions ouvertes seront fermées.
+          </p>
+          <div className="flex flex-wrap gap-2">
+            <SubmitButton className="btn-navy btn-sm" pendingLabel="Génération…">Remplacer le mot de passe</SubmitButton>
+            <button type="button" className="btn btn-outline-navy btn-sm" onClick={() => setConfirming(false)}>
+              Annuler
+            </button>
+          </div>
+        </div>
+      ) : (
+        <button type="button" className="btn btn-outline-navy btn-sm" onClick={() => setConfirming(true)}>
+          Nouveau mot de passe
+        </button>
+      )}
+      <FormMessages state={state} hideSuccess={hidden} />
+      {state?.success && !hidden ? (
+        <button type="button" className="btn btn-outline-navy btn-sm" onClick={() => setHidden(true)}>
+          Masquer le mot de passe
+        </button>
+      ) : null}
     </form>
   );
 }
@@ -23,7 +54,7 @@ export function CreateUserForm() {
 
   return (
     <form action={action} className="space-y-4">
-      <FormMessages error={state?.error} success={state?.success} />
+      <FormMessages state={state} />
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-5">
         <input name="firstName" required placeholder="Prénom" className="input" aria-label="Prénom" />
         <input name="lastName" required placeholder="Nom" className="input" aria-label="Nom" />
@@ -61,7 +92,7 @@ export function FormationForm({ data }: { data: FormationFormData }) {
 
   return (
     <form action={action} className="space-y-4">
-      <FormMessages error={state?.error} success={state?.success} />
+      <FormMessages state={state} />
       {data.id ? <input type="hidden" name="id" value={data.id} /> : null}
       <div className="grid gap-4 sm:grid-cols-2">
         <div className="sm:col-span-2">
@@ -136,7 +167,7 @@ export function ArticleForm({ data }: { data: ArticleFormData }) {
 
   return (
     <form action={action} className="space-y-4">
-      <FormMessages error={state?.error} success={state?.success} />
+      <FormMessages state={state} />
       {data.id ? <input type="hidden" name="id" value={data.id} /> : null}
       <div className="grid gap-4 sm:grid-cols-3">
         <div className="sm:col-span-2">

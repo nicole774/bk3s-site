@@ -1,5 +1,6 @@
 import "server-only";
 
+import { createHash } from "node:crypto";
 import { cache } from "react";
 import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
@@ -24,8 +25,16 @@ export async function verifyPassword(password: string, hash: string) {
   return bcrypt.compare(password, hash);
 }
 
-export async function createSession(userId: string, role: Role) {
-  const token = await new SignJWT({ sub: userId, role })
+/**
+ * Empreinte du mot de passe enregistrée dans le jeton de session : quand le
+ * mot de passe change, les sessions ouvertes avec l'ancien deviennent invalides.
+ */
+function passwordFingerprint(passwordHash: string) {
+  return createHash("sha256").update(`${passwordHash}:${process.env.AUTH_SECRET ?? ""}`).digest("hex").slice(0, 16);
+}
+
+export async function createSession(userId: string, role: Role, passwordHash: string) {
+  const token = await new SignJWT({ sub: userId, role, pwv: passwordFingerprint(passwordHash) })
     .setProtectedHeader({ alg: "HS256" })
     .setIssuedAt()
     .setExpirationTime(`${SESSION_DAYS}d`)
@@ -60,9 +69,11 @@ export const getCurrentUser = cache(async (): Promise<SessionUser | null> => {
   if (!token) return null;
 
   let userId: string;
+  let fingerprint: string;
   try {
     const { payload } = await jwtVerify(token, secret());
     userId = String(payload.sub ?? "");
+    fingerprint = String(payload.pwv ?? "");
   } catch {
     return null;
   }
@@ -73,6 +84,8 @@ export const getCurrentUser = cache(async (): Promise<SessionUser | null> => {
     include: { candidateProfile: { select: { id: true } }, company: { select: { id: true } } },
   });
   if (!user || user.status !== "ACTIVE") return null;
+  // Mot de passe changé depuis l'ouverture de la session (ou jeton antérieur à ce contrôle).
+  if (fingerprint !== passwordFingerprint(user.passwordHash)) return null;
 
   return {
     id: user.id,
@@ -87,7 +100,9 @@ export const getCurrentUser = cache(async (): Promise<SessionUser | null> => {
 
 export async function requireUser(): Promise<SessionUser> {
   const user = await getCurrentUser();
-  if (!user) redirect("/connexion");
+  // Le paramètre empêche le middleware de renvoyer vers l'espace : le cookie
+  // est encore signé, mais la session n'est plus valable.
+  if (!user) redirect("/connexion?session=expiree");
   return user;
 }
 

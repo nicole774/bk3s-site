@@ -6,17 +6,22 @@ import { useSearchParams } from "next/navigation";
 
 import { login, registerCandidate, registerCompany, type AuthState } from "@/app/actions/auth";
 import { SubmitButton } from "@/components/submit-button";
-import { FormMessages } from "@/components/ui";
+import { Alert } from "@/components/ui";
+import { FormMessages } from "@/components/form-messages";
 import { SECTORS } from "@/lib/constants";
 
 export function LoginForm() {
   const [state, action] = useActionState<AuthState, FormData>(login, null);
   const params = useSearchParams();
   const next = params.get("next") ?? "";
+  const sessionExpired = params.get("session") === "expiree";
 
   return (
     <form action={action} className="space-y-4">
-      <FormMessages error={state?.error} />
+      {sessionExpired && !state ? (
+        <Alert tone="amber">Votre session a expiré ou votre mot de passe a changé. Reconnectez-vous pour continuer.</Alert>
+      ) : null}
+      <FormMessages state={state} />
       <input type="hidden" name="next" value={next} />
       <div>
         <label htmlFor="email" className="label">Adresse e-mail</label>
@@ -44,7 +49,7 @@ export function CandidateRegisterForm() {
 
   return (
     <form action={action} className="space-y-4">
-      <FormMessages error={state?.error} />
+      <FormMessages state={state} />
       <div className="grid gap-4 sm:grid-cols-2">
         <div>
           <label htmlFor="firstName" className="label">Prénom *</label>
@@ -105,7 +110,7 @@ export function CompanyRegisterForm() {
 
   return (
     <form action={action} className="space-y-4">
-      <FormMessages error={state?.error} />
+      <FormMessages state={state} />
 
       <fieldset className="space-y-4">
         <legend className="mb-2 text-sm font-semibold uppercase tracking-wider text-navy">Votre entreprise</legend>

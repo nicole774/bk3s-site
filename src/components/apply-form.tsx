@@ -5,7 +5,8 @@ import Link from "next/link";
 
 import { applyToOffer, toggleFavorite, type ApplyState } from "@/app/actions/offers";
 import { SubmitButton } from "@/components/submit-button";
-import { Alert, FormMessages } from "@/components/ui";
+import { Alert } from "@/components/ui";
+import { FormMessages } from "@/components/form-messages";
 import { formatFileSize } from "@/lib/utils";
 
 type Doc = { id: string; filename: string; size: number; isPrimary: boolean };
@@ -25,7 +26,7 @@ export function ApplyForm({ offerId, documents }: { offerId: string; documents: 
 
   return (
     <form action={action} className="space-y-4">
-      <FormMessages error={state?.error} success={state?.success} />
+      <FormMessages state={state} />
       <input type="hidden" name="offerId" value={offerId} />
       <div>
         <span className="label">CV à transmettre *</span>

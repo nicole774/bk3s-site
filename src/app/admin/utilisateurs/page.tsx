@@ -111,7 +111,7 @@ export default async function AdminUsersPage({ searchParams }: { searchParams: P
                               {user.status === "ACTIVE" ? "Suspendre" : "Réactiver"}
                             </button>
                           </form>
-                          <ResetPasswordForm userId={user.id} />
+                          <ResetPasswordForm userId={user.id} email={user.email} />
                           </div>
                         ) : (
                           <span className="text-xs text-gray-400">Vous</span>

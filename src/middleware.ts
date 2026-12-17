@@ -28,7 +28,8 @@ export async function middleware(req: NextRequest) {
   }
 
   // Utilisateur déjà connecté : on redirige les pages d'authentification vers son espace.
-  if (role && (pathname === "/connexion" || pathname.startsWith("/inscription"))) {
+  const sessionExpired = req.nextUrl.searchParams.get("session") === "expiree";
+  if (role && !sessionExpired && (pathname === "/connexion" || pathname.startsWith("/inscription"))) {
     return NextResponse.redirect(new URL(ROLE_HOME[role] ?? "/", req.url));
   }
 

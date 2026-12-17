@@ -56,20 +56,3 @@ export function Alert({ tone = "red", children }: { tone?: "red" | "green" | "am
   return <div className={cn("rounded-md border px-4 py-3 text-sm", styles[tone])}>{children}</div>;
 }
 
-/**
- * Messages d'un formulaire, annoncés par les lecteurs d'écran.
- * Les deux zones restent dans la page même vides : une zone ajoutée en même
- * temps que son texte n'est pas annoncée de façon fiable.
- */
-export function FormMessages({ error, success }: { error?: string; success?: string }) {
-  return (
-    <>
-      <div role="alert" className="empty:sr-only">
-        {error ? <Alert>{error}</Alert> : null}
-      </div>
-      <div role="status" className="empty:sr-only">
-        {success ? <Alert tone="green">{success}</Alert> : null}
-      </div>
-    </>
-  );
-}

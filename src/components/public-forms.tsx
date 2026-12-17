@@ -4,7 +4,7 @@ import { useActionState } from "react";
 
 import { sendContactMessage, submitServiceRequest, type PublicFormState } from "@/app/actions/public";
 import { SubmitButton } from "@/components/submit-button";
-import { FormMessages } from "@/components/ui";
+import { FormMessages } from "@/components/form-messages";
 import { SERVICES } from "@/lib/constants";
 
 export function ContactForm() {
@@ -12,7 +12,7 @@ export function ContactForm() {
 
   return (
     <form action={action} className="space-y-4">
-      <FormMessages error={state?.error} success={state?.success} />
+      <FormMessages state={state} />
       <div className="grid gap-4 sm:grid-cols-2">
         <div>
           <label htmlFor="name" className="label">Nom complet *</label>
@@ -50,7 +50,7 @@ export function DevisForm({ defaultService }: { defaultService?: string }) {
 
   return (
     <form action={action} className="space-y-4">
-      <FormMessages error={state?.error} success={state?.success} />
+      <FormMessages state={state} />
       <div className="grid gap-4 sm:grid-cols-2">
         <div>
           <label htmlFor="name" className="label">Nom et prénom *</label>

@@ -1,6 +1,6 @@
 "use server";
 
-import { randomBytes } from "node:crypto";
+import { randomInt } from "node:crypto";
 import { revalidatePath } from "next/cache";
 import { prisma } from "@/lib/db";
 import { getCurrentUser, hashPassword, logAction } from "@/lib/auth";
@@ -133,7 +133,11 @@ export async function resetUserPassword(_prev: AdminState, formData: FormData): 
   const target = await prisma.user.findUnique({ where: { id: targetId }, select: { email: true } });
   if (!target) return { error: "Utilisateur introuvable. Rechargez la page et réessayez." };
 
-  const temporary = randomBytes(9).toString("base64url");
+  // Sans caractères ambigus (0/O, 1/I/L) : le mot de passe est souvent dicté par téléphone.
+  const alphabet = "ABCDEFGHJKMNPQRSTUVWXYZ23456789";
+  const temporary = Array.from({ length: 3 }, () =>
+    Array.from({ length: 4 }, () => alphabet[randomInt(alphabet.length)]).join(""),
+  ).join("-");
   await prisma.user.update({ where: { id: targetId }, data: { passwordHash: await hashPassword(temporary) } });
   await clearLoginFailures(target.email);
   await logAction(user.id, "USER_PASSWORD_RESET", "user", targetId);

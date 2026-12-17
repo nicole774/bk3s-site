@@ -4,7 +4,7 @@ import { useActionState } from "react";
 
 import { updateCompany, saveOffer, type CompanyState } from "@/app/actions/company";
 import { SubmitButton } from "@/components/submit-button";
-import { FormMessages } from "@/components/ui";
+import { FormMessages } from "@/components/form-messages";
 import { CONTRACT_LABELS, EDUCATION_LEVELS, EXPERIENCE_LEVELS, SECTORS } from "@/lib/constants";
 import type { ContractType } from "@prisma/client";
 
@@ -30,7 +30,7 @@ export function OfferForm({ data }: { data: OfferFormData }) {
 
   return (
     <form action={action} className="space-y-6">
-      <FormMessages error={state?.error} success={state?.success} />
+      <FormMessages state={state} />
       {data.id ? <input type="hidden" name="offerId" value={data.id} /> : null}
 
       <div className="grid gap-4 sm:grid-cols-2">
@@ -131,7 +131,7 @@ export function CompanyInfoForm({
 
   return (
     <form action={action} className="space-y-4">
-      <FormMessages error={state?.error} success={state?.success} />
+      <FormMessages state={state} />
       <div className="grid gap-4 sm:grid-cols-2">
         <div>
           <label htmlFor="name" className="label">Raison sociale *</label>
