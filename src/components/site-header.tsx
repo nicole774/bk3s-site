@@ -50,19 +50,20 @@ export function SiteHeader({ user }: { user: { firstName: string; role: string }
       <div className="container-bk flex items-center justify-between gap-4 py-3">
         <Link href="/" className="flex shrink-0 items-center gap-3" onClick={() => setOpen(false)}>
           <Image src="/logo.jpeg" alt="" width={48} height={48} className="h-12 w-12 rounded-full object-cover ring-2 ring-gold/60" />
-          <span className="leading-tight">
+          {/* Entre lg et xl, seul le rond du logo s'affiche pour laisser la place au menu. */}
+          <span className="leading-tight lg:max-xl:sr-only">
             <span className="block font-display text-lg font-semibold">BK Dimension</span>
             <span className="block text-xs font-medium tracking-[0.18em] text-gold-light uppercase">3S Consulting</span>
           </span>
         </Link>
 
-        <nav className="hidden items-center gap-1 xl:flex" aria-label="Navigation principale">
+        <nav className="hidden items-center gap-1 lg:flex" aria-label="Navigation principale">
           {NAV.map((item) => (
             <Link
               key={item.href}
               href={item.href}
               className={cn(
-                "whitespace-nowrap rounded-md px-3 py-2 text-sm font-medium text-white/80 transition-colors hover:bg-white/10 hover:text-white",
+                "whitespace-nowrap rounded-md px-2 py-2 text-sm font-medium text-white/80 transition-colors hover:bg-white/10 hover:text-white",
                 (item.href === "/" ? pathname === "/" : pathname.startsWith(item.href)) && "bg-white/10 text-gold-light",
               )}
             >
@@ -71,7 +72,7 @@ export function SiteHeader({ user }: { user: { firstName: string; role: string }
           ))}
         </nav>
 
-        <div className="hidden items-center gap-2 xl:flex">
+        <div className="hidden items-center gap-2 lg:flex">
           {dashboardHref ? (
             <Link href={dashboardHref} className="btn btn-gold btn-sm">
               Mon espace
@@ -90,7 +91,7 @@ export function SiteHeader({ user }: { user: { firstName: string; role: string }
 
         <button
           type="button"
-          className="rounded-md p-2 text-white xl:hidden"
+          className="rounded-md p-2 text-white lg:hidden"
           onClick={() => setOpen(!open)}
           aria-label={open ? "Fermer le menu" : "Ouvrir le menu"}
           aria-expanded={open}
@@ -100,7 +101,7 @@ export function SiteHeader({ user }: { user: { firstName: string; role: string }
       </div>
 
       {open ? (
-        <nav className="border-t border-white/10 bg-navy-deep xl:hidden" aria-label="Navigation mobile">
+        <nav className="border-t border-white/10 bg-navy-deep lg:hidden" aria-label="Navigation mobile">
           <div className="container-bk flex flex-col gap-1 py-4">
             {NAV.map((item) => (
               <Link
