@@ -3,6 +3,7 @@
 import { useState } from "react";
 
 import { Alert } from "@/components/ui";
+import { useActionFormContext } from "@/components/action-form";
 
 type FormState = { error?: string; success?: string } | null | undefined;
 
@@ -14,6 +15,8 @@ type FormState = { error?: string; success?: string } | null | undefined;
  *   qu'une erreur identique à la précédente soit annoncée de nouveau.
  */
 export function FormMessages({ state, hideSuccess = false }: { state: FormState; hideSuccess?: boolean }) {
+  // Dans un ActionForm, le champ fautif est relié à ce message par aria-describedby.
+  const errorId = useActionFormContext()?.errorId;
   const [previous, setPrevious] = useState(state);
   const [response, setResponse] = useState(0);
   if (state !== previous) {
@@ -23,7 +26,7 @@ export function FormMessages({ state, hideSuccess = false }: { state: FormState;
 
   return (
     <>
-      <div role="alert" className="empty:sr-only">
+      <div role="alert" id={errorId} className="empty:sr-only">
         {state?.error ? <Alert key={response}>{state.error}</Alert> : null}
       </div>
       <div role="status" className="empty:sr-only">

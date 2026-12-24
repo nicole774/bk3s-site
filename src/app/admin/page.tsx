@@ -71,7 +71,7 @@ export default async function AdminDashboard() {
                   {entry.entity ? <span className="text-ink-soft"> · {entry.entity}</span> : null}
                   {entry.user ? <span className="text-ink-soft"> — {entry.user.firstName} {entry.user.lastName}</span> : null}
                 </span>
-                <span className="text-xs text-gray-400">{formatDateTime(entry.createdAt)}</span>
+                <span className="text-xs text-gray-500">{formatDateTime(entry.createdAt)}</span>
               </li>
             ))}
           </ul>

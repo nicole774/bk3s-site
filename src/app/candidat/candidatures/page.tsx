@@ -47,7 +47,7 @@ export default async function CandidaturesPage() {
                     <tr key={a.id} className="border-b border-gray-100">
                       <td className="td">
                         <Link href={`/offres/${a.offer.id}`} className="font-medium text-navy hover:text-gold-text">{a.offer.title}</Link>
-                        <span className="block text-xs text-gray-400">{CONTRACT_LABELS[a.offer.contractType]}</span>
+                        <span className="block text-xs text-gray-500">{CONTRACT_LABELS[a.offer.contractType]}</span>
                       </td>
                       <td className="td text-ink-soft">{a.offer.company.name}</td>
                       <td className="td text-xs text-ink-soft">{a.document?.filename ?? "—"}</td>
@@ -57,7 +57,7 @@ export default async function CandidaturesPage() {
                           {APPLICATION_STATUS_LABELS[a.status]}
                         </Badge>
                       </td>
-                      <td className="td">{closed ? <span className="text-xs text-gray-400">—</span> : <WithdrawButton applicationId={a.id} />}</td>
+                      <td className="td">{closed ? <span className="text-xs text-gray-500">—</span> : <WithdrawButton applicationId={a.id} />}</td>
                     </tr>
                   );
                 })}

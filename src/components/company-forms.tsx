@@ -4,6 +4,7 @@ import { useActionState } from "react";
 
 import { updateCompany, saveOffer, type CompanyState } from "@/app/actions/company";
 import { SubmitButton } from "@/components/submit-button";
+import { ActionForm } from "@/components/action-form";
 import { FormMessages } from "@/components/form-messages";
 import { CONTRACT_LABELS, EDUCATION_LEVELS, EXPERIENCE_LEVELS, SECTORS } from "@/lib/constants";
 import type { ContractType } from "@prisma/client";
@@ -26,10 +27,10 @@ export type OfferFormData = {
 };
 
 export function OfferForm({ data }: { data: OfferFormData }) {
-  const [state, action] = useActionState<CompanyState, FormData>(saveOffer, null);
+  const [state, action, pending] = useActionState<CompanyState, FormData>(saveOffer, null);
 
   return (
-    <form action={action} className="space-y-6">
+    <ActionForm action={action} state={state} pending={pending} className="space-y-6">
       <FormMessages state={state} />
       {data.id ? <input type="hidden" name="offerId" value={data.id} /> : null}
 
@@ -92,7 +93,7 @@ export function OfferForm({ data }: { data: OfferFormData }) {
       </div>
 
       <div>
-        <label htmlFor="skills" className="label">Compétences recherchées <span className="font-normal text-gray-400">(séparées par des virgules)</span></label>
+        <label htmlFor="skills" className="label">Compétences recherchées <span className="font-normal text-gray-500">(séparées par des virgules)</span></label>
         <input id="skills" name="skills" defaultValue={data.skills} className="input" placeholder="Comptabilité, Sage, Excel…" />
       </div>
       <div>
@@ -118,7 +119,7 @@ export function OfferForm({ data }: { data: OfferFormData }) {
       <p className="text-xs text-gray-500">
         Toute offre est vérifiée par l&apos;équipe BK Dimension 3S Consulting avant publication (délai habituel : 24 à 48 h ouvrées).
       </p>
-    </form>
+    </ActionForm>
   );
 }
 
@@ -127,10 +128,10 @@ export function CompanyInfoForm({
 }: {
   data: { name: string; sector: string; address: string | null; city: string | null; phone: string | null; email: string | null; website: string | null; description: string | null; hasLogo: boolean };
 }) {
-  const [state, action] = useActionState<CompanyState, FormData>(updateCompany, null);
+  const [state, action, pending] = useActionState<CompanyState, FormData>(updateCompany, null);
 
   return (
-    <form action={action} className="space-y-4">
+    <ActionForm action={action} state={state} pending={pending} className="space-y-4">
       <FormMessages state={state} />
       <div className="grid gap-4 sm:grid-cols-2">
         <div>
@@ -166,7 +167,7 @@ export function CompanyInfoForm({
           <input id="website" name="website" type="url" defaultValue={data.website ?? ""} className="input" />
         </div>
         <div>
-          <label htmlFor="logo" className="label">Logo <span className="font-normal text-gray-400">(image, 2 Mo max.{data.hasLogo ? " — un logo est déjà en place" : ""})</span></label>
+          <label htmlFor="logo" className="label">Logo <span className="font-normal text-gray-500">(image, 2 Mo max.{data.hasLogo ? " — un logo est déjà en place" : ""})</span></label>
           <input id="logo" name="logo" type="file" accept="image/*" className="input py-1.5" />
         </div>
       </div>
@@ -175,6 +176,6 @@ export function CompanyInfoForm({
         <textarea id="description" name="description" rows={4} defaultValue={data.description ?? ""} className="input" />
       </div>
       <SubmitButton pendingLabel="Enregistrement…">Enregistrer</SubmitButton>
-    </form>
+    </ActionForm>
   );
 }

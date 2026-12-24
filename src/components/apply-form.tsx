@@ -6,13 +6,14 @@ import Link from "next/link";
 import { applyToOffer, toggleFavorite, type ApplyState } from "@/app/actions/offers";
 import { SubmitButton } from "@/components/submit-button";
 import { Alert } from "@/components/ui";
+import { ActionForm } from "@/components/action-form";
 import { FormMessages } from "@/components/form-messages";
 import { formatFileSize } from "@/lib/utils";
 
 type Doc = { id: string; filename: string; size: number; isPrimary: boolean };
 
 export function ApplyForm({ offerId, documents }: { offerId: string; documents: Doc[] }) {
-  const [state, action] = useActionState<ApplyState, FormData>(applyToOffer, null);
+  const [state, action, pending] = useActionState<ApplyState, FormData>(applyToOffer, null);
   const primary = documents.find((d) => d.isPrimary) ?? documents[0];
 
   if (documents.length === 0) {
@@ -25,7 +26,7 @@ export function ApplyForm({ offerId, documents }: { offerId: string; documents: 
   }
 
   return (
-    <form action={action} className="space-y-4">
+    <ActionForm action={action} state={state} pending={pending} className="space-y-4">
       <FormMessages state={state} />
       <input type="hidden" name="offerId" value={offerId} />
       <div>
@@ -35,7 +36,7 @@ export function ApplyForm({ offerId, documents }: { offerId: string; documents: 
             <label key={doc.id} className="flex items-center gap-3 rounded-md border border-gray-200 px-3 py-2 text-sm hover:border-navy/40">
               <input type="radio" name="documentId" value={doc.id} defaultChecked={doc.id === primary.id} required />
               <span className="font-medium">{doc.filename}</span>
-              <span className="text-gray-400">({formatFileSize(doc.size)})</span>
+              <span className="text-gray-500">({formatFileSize(doc.size)})</span>
               {doc.isPrimary ? <span className="ml-auto text-xs text-gold-text">CV principal</span> : null}
             </label>
           ))}
@@ -49,7 +50,7 @@ export function ApplyForm({ offerId, documents }: { offerId: string; documents: 
         <textarea id="coverLetter" name="coverLetter" rows={5} className="input" placeholder="Quelques mots sur votre motivation pour ce poste…" />
       </div>
       <SubmitButton pendingLabel="Envoi de la candidature…">Postuler à cette offre</SubmitButton>
-    </form>
+    </ActionForm>
   );
 }
 

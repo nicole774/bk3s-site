@@ -4,6 +4,7 @@ import { useActionState, useState } from "react";
 
 import { createUser, resetUserPassword, saveFormation, saveArticle, type AdminState } from "@/app/actions/admin";
 import { SubmitButton } from "@/components/submit-button";
+import { ActionForm } from "@/components/action-form";
 import { FormMessages } from "@/components/form-messages";
 
 export function ResetPasswordForm({ userId, email }: { userId: string; email: string }) {
@@ -50,10 +51,10 @@ export function ResetPasswordForm({ userId, email }: { userId: string; email: st
 }
 
 export function CreateUserForm() {
-  const [state, action] = useActionState<AdminState, FormData>(createUser, null);
+  const [state, action, pending] = useActionState<AdminState, FormData>(createUser, null);
 
   return (
-    <form action={action} className="space-y-4">
+    <ActionForm action={action} state={state} pending={pending} className="space-y-4">
       <FormMessages state={state} />
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-5">
         <input name="firstName" required placeholder="Prénom" className="input" aria-label="Prénom" />
@@ -67,7 +68,7 @@ export function CreateUserForm() {
         </select>
       </div>
       <SubmitButton pendingLabel="Création…">Créer le compte</SubmitButton>
-    </form>
+    </ActionForm>
   );
 }
 
@@ -88,10 +89,10 @@ export type FormationFormData = {
 };
 
 export function FormationForm({ data }: { data: FormationFormData }) {
-  const [state, action] = useActionState<AdminState, FormData>(saveFormation, null);
+  const [state, action, pending] = useActionState<AdminState, FormData>(saveFormation, null);
 
   return (
-    <form action={action} className="space-y-4">
+    <ActionForm action={action} state={state} pending={pending} className="space-y-4">
       <FormMessages state={state} />
       {data.id ? <input type="hidden" name="id" value={data.id} /> : null}
       <div className="grid gap-4 sm:grid-cols-2">
@@ -149,7 +150,7 @@ export function FormationForm({ data }: { data: FormationFormData }) {
         </div>
       </div>
       <SubmitButton pendingLabel="Enregistrement…">Enregistrer</SubmitButton>
-    </form>
+    </ActionForm>
   );
 }
 
@@ -163,10 +164,10 @@ export type ArticleFormData = {
 };
 
 export function ArticleForm({ data }: { data: ArticleFormData }) {
-  const [state, action] = useActionState<AdminState, FormData>(saveArticle, null);
+  const [state, action, pending] = useActionState<AdminState, FormData>(saveArticle, null);
 
   return (
-    <form action={action} className="space-y-4">
+    <ActionForm action={action} state={state} pending={pending} className="space-y-4">
       <FormMessages state={state} />
       {data.id ? <input type="hidden" name="id" value={data.id} /> : null}
       <div className="grid gap-4 sm:grid-cols-3">
@@ -196,6 +197,6 @@ export function ArticleForm({ data }: { data: ArticleFormData }) {
         </select>
       </div>
       <SubmitButton pendingLabel="Enregistrement…">Enregistrer</SubmitButton>
-    </form>
+    </ActionForm>
   );
 }

@@ -7,7 +7,13 @@ import { clientIpHash, loginBlocked, recordFailedLogin, clearLoginFailures } fro
 import { notifyAdminTeam } from "@/lib/notify";
 import { str, optionalStr } from "@/lib/utils";
 
-export type AuthState = { error?: string } | null;
+/** `field` désigne le champ fautif : le formulaire le met en évidence et y place le focus. */
+export type AuthState = { error?: string; field?: string } | null;
+
+/** Premier champ obligatoire vide, dans l'ordre du formulaire. */
+function firstMissing(fields: Record<string, string>) {
+  return Object.entries(fields).find(([, value]) => !value)?.[0];
+}
 
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 const ROLE_HOME: Record<string, string> = {
@@ -29,14 +35,15 @@ export async function registerCandidate(_prev: AuthState, formData: FormData): P
   const confirm = str(formData, "confirm");
   const terms = formData.get("terms") === "on";
 
-  if (!firstName || !lastName || !email || !password) return { error: "Merci de remplir tous les champs obligatoires." };
-  if (!EMAIL_RE.test(email)) return { error: "Adresse e-mail invalide." };
-  if (password.length < 8) return { error: "Le mot de passe doit contenir au moins 8 caractères." };
-  if (password !== confirm) return { error: "Les deux mots de passe ne correspondent pas." };
-  if (!terms) return { error: "Vous devez accepter les conditions d'utilisation et la politique de confidentialité." };
+  const missing = firstMissing({ firstName, lastName, email, password });
+  if (missing) return { error: "Merci de remplir tous les champs obligatoires.", field: missing };
+  if (!EMAIL_RE.test(email)) return { error: "Adresse e-mail invalide : saisissez-la sous la forme nom@exemple.com.", field: "email" };
+  if (password.length < 8) return { error: "Le mot de passe doit contenir au moins 8 caractères.", field: "password" };
+  if (password !== confirm) return { error: "Les deux mots de passe ne correspondent pas : saisissez le même dans les deux champs.", field: "confirm" };
+  if (!terms) return { error: "Cochez la case pour accepter les conditions d'utilisation et la politique de confidentialité.", field: "terms" };
 
   const existing = await prisma.user.findUnique({ where: { email } });
-  if (existing) return { error: "Un compte existe déjà avec cette adresse e-mail." };
+  if (existing) return { error: "Un compte existe déjà avec cette adresse e-mail. Connectez-vous, ou utilisez « Mot de passe oublié ? » sur la page de connexion.", field: "email" };
 
   const user = await prisma.user.create({
     data: {
@@ -70,16 +77,15 @@ export async function registerCompany(_prev: AuthState, formData: FormData): Pro
   const website = optionalStr(formData, "website");
   const description = optionalStr(formData, "description");
 
-  if (!firstName || !lastName || !email || !password || !name || !sector) {
-    return { error: "Merci de remplir tous les champs obligatoires." };
-  }
-  if (!EMAIL_RE.test(email)) return { error: "Adresse e-mail invalide." };
-  if (password.length < 8) return { error: "Le mot de passe doit contenir au moins 8 caractères." };
-  if (password !== confirm) return { error: "Les deux mots de passe ne correspondent pas." };
-  if (!terms) return { error: "Vous devez accepter les conditions d'utilisation et la politique de confidentialité." };
+  const missing = firstMissing({ name, sector, firstName, lastName, email, password });
+  if (missing) return { error: "Merci de remplir tous les champs obligatoires.", field: missing };
+  if (!EMAIL_RE.test(email)) return { error: "Adresse e-mail invalide : saisissez-la sous la forme nom@exemple.com.", field: "email" };
+  if (password.length < 8) return { error: "Le mot de passe doit contenir au moins 8 caractères.", field: "password" };
+  if (password !== confirm) return { error: "Les deux mots de passe ne correspondent pas : saisissez le même dans les deux champs.", field: "confirm" };
+  if (!terms) return { error: "Cochez la case pour accepter les conditions d'utilisation et la politique de confidentialité.", field: "terms" };
 
   const existing = await prisma.user.findUnique({ where: { email } });
-  if (existing) return { error: "Un compte existe déjà avec cette adresse e-mail." };
+  if (existing) return { error: "Un compte existe déjà avec cette adresse e-mail. Connectez-vous, ou utilisez « Mot de passe oublié ? » sur la page de connexion.", field: "email" };
 
   const user = await prisma.user.create({
     data: {
@@ -105,7 +111,9 @@ export async function login(_prev: AuthState, formData: FormData): Promise<AuthS
   const password = str(formData, "password");
   const next = str(formData, "next");
 
-  if (!email || !password) return { error: "Merci de saisir votre e-mail et votre mot de passe." };
+  if (!email || !password) {
+    return { error: "Merci de saisir votre e-mail et votre mot de passe.", field: email ? "password" : "email" };
+  }
 
   // §25 — anti brute-force : on bloque si trop d'échecs récents
   const ipHash = await clientIpHash();

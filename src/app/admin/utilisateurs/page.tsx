@@ -114,7 +114,7 @@ export default async function AdminUsersPage({ searchParams }: { searchParams: P
                           <ResetPasswordForm userId={user.id} email={user.email} />
                           </div>
                         ) : (
-                          <span className="text-xs text-gray-400">Vous</span>
+                          <span className="text-xs text-gray-500">Vous</span>
                         )}
                       </td>
                     ) : null}

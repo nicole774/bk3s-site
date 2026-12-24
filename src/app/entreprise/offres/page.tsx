@@ -58,7 +58,7 @@ export default async function MesOffresPage() {
                   <tr key={offer.id} className="border-b border-gray-100">
                     <td className="td">
                       <Link href={`/entreprise/offres/${offer.id}`} className="font-medium text-navy hover:text-gold-text">{offer.title}</Link>
-                      <span className="block text-xs text-gray-400">{offer.location ?? "—"}</span>
+                      <span className="block text-xs text-gray-500">{offer.location ?? "—"}</span>
                     </td>
                     <td className="td text-xs text-ink-soft">{offer.reference}</td>
                     <td className="td text-ink-soft">{CONTRACT_LABELS[offer.contractType]}</td>
