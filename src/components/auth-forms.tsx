@@ -6,6 +6,7 @@ import { useSearchParams } from "next/navigation";
 
 import { login, registerCandidate, registerCompany, type AuthState } from "@/app/actions/auth";
 import { SubmitButton } from "@/components/submit-button";
+import { HoneypotField } from "@/components/honeypot-field";
 import { Alert } from "@/components/ui";
 import { ActionForm } from "@/components/action-form";
 import { FormMessages } from "@/components/form-messages";
@@ -103,6 +104,7 @@ export function CandidateRegisterForm() {
           *
         </span>
       </label>
+      <HoneypotField />
       <SubmitButton className="btn-gold w-full" pendingLabel="Création du compte…">Créer mon compte candidat</SubmitButton>
     </ActionForm>
   );
@@ -197,6 +199,7 @@ export function CompanyRegisterForm() {
       <p className="text-xs text-gray-500">
         Après inscription, votre compte entreprise est vérifié par BK Dimension 3S Consulting avant publication de vos offres.
       </p>
+      <HoneypotField />
       <SubmitButton className="btn-gold w-full" pendingLabel="Création du compte…">Créer mon compte entreprise</SubmitButton>
     </ActionForm>
   );

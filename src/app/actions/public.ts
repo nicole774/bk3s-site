@@ -2,6 +2,7 @@
 
 import { prisma } from "@/lib/db";
 import { notifyAdminTeam } from "@/lib/notify";
+import { filledByBot, tooManySubmissions } from "@/lib/rate-limit";
 import { str, optionalStr, validateUpload } from "@/lib/utils";
 
 export type PublicFormState = { error?: string; success?: string } | null;
@@ -19,10 +20,15 @@ export async function sendContactMessage(_prev: PublicFormState, formData: FormD
   if (!name || !email || !message) return { error: "Merci de remplir tous les champs obligatoires." };
   if (!EMAIL_RE.test(email)) return { error: "Adresse e-mail invalide." };
 
+  const success = "Votre message a bien été envoyé. Notre équipe vous répondra dans les meilleurs délais.";
+  // Un robot reçoit la même réponse qu'un humain, sans que rien ne soit enregistré.
+  if (filledByBot(formData)) return { success };
+  if (await tooManySubmissions("contact")) return { error: "Vous avez déjà envoyé plusieurs demandes depuis cette connexion. Réessayez dans une heure, ou appelez-nous." };
+
   await prisma.contactMessage.create({ data: { name, email, phone, subject, message } });
   await notifyAdminTeam("Nouveau message de contact", `${name} — ${subject ?? "Sans sujet"}`, "/admin/messages");
 
-  return { success: "Votre message a bien été envoyé. Notre équipe vous répondra dans les meilleurs délais." };
+  return { success };
 }
 
 /** Demande de devis / prestation (§19) */
@@ -52,10 +58,14 @@ export async function submitServiceRequest(_prev: PublicFormState, formData: For
     attachmentMime = attachment.type;
   }
 
+  const success = "Votre demande a bien été enregistrée. Le cabinet reviendra vers vous très prochainement.";
+  if (filledByBot(formData)) return { success };
+  if (await tooManySubmissions("devis")) return { error: "Vous avez déjà envoyé plusieurs demandes depuis cette connexion. Réessayez dans une heure, ou appelez-nous." };
+
   await prisma.serviceRequest.create({
     data: { name, organization, phone, email, service, description, deadline, attachmentData, attachmentName, attachmentMime },
   });
   await notifyAdminTeam("Nouvelle demande de devis", `${name}${organization ? ` — ${organization}` : ""} : ${service}`, "/admin/devis");
 
-  return { success: "Votre demande a bien été enregistrée. Le cabinet reviendra vers vous très prochainement." };
+  return { success };
 }

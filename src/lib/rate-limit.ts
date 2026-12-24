@@ -4,6 +4,7 @@ import { createHash } from "crypto";
 import { headers } from "next/headers";
 
 import { prisma } from "./db";
+import { HONEYPOT_FIELD } from "./rate-limit-shared";
 
 /**
  * §25 — anti brute-force : limites de tentatives de connexion.
@@ -42,7 +43,12 @@ export async function loginBlocked(email: string, ipHash: string): Promise<strin
   }
 
   const failedForIp = await prisma.loginAttempt.count({
-    where: { ipHash, createdAt: { gte: new Date(now - IP_WINDOW_MIN * 60_000) } },
+    where: {
+      ipHash,
+      createdAt: { gte: new Date(now - IP_WINDOW_MIN * 60_000) },
+      // Les envois de formulaires partagent la table : ils ne comptent pas comme des échecs de connexion.
+      NOT: { email: { startsWith: FORM_KEY_PREFIX } },
+    },
   });
   if (failedForIp >= MAX_FAILED_PER_IP) {
     return "Trop de tentatives depuis votre connexion. Réessayez plus tard.";
@@ -53,6 +59,34 @@ export async function loginBlocked(email: string, ipHash: string): Promise<strin
 
 export async function recordFailedLogin(email: string, ipHash: string) {
   await prisma.loginAttempt.create({ data: { email, ipHash } });
+}
+
+// ─── Formulaires publics (contact, devis, inscription) ───────────────────────
+// Anti-spam sans service externe : chaque envoi accepté est noté dans la même
+// table, sous la clé « formulaire:<nom> » à la place de l'e-mail, avec
+// l'empreinte de l'IP. Le ménage quotidien du keep-alive purge ces lignes.
+
+const FORM_KEY_PREFIX = "formulaire:";
+
+/** Vrai si le champ piège est rempli : seul un robot le voit et le remplit. */
+export function filledByBot(formData: FormData) {
+  const value = formData.get(HONEYPOT_FIELD);
+  return typeof value === "string" && value.trim() !== "";
+}
+
+/**
+ * Vrai si cette connexion a déjà envoyé `max` fois ce formulaire dans la fenêtre ;
+ * sinon, note l'envoi et renvoie faux.
+ */
+export async function tooManySubmissions(form: string, max = 5, windowMin = 60): Promise<boolean> {
+  const ipHash = await clientIpHash();
+  const key = `${FORM_KEY_PREFIX}${form}`;
+  const recent = await prisma.loginAttempt.count({
+    where: { email: key, ipHash, createdAt: { gte: new Date(Date.now() - windowMin * 60_000) } },
+  });
+  if (recent >= max) return true;
+  await prisma.loginAttempt.create({ data: { email: key, ipHash } });
+  return false;
 }
 
 /** Remet le compteur du compte à zéro après une connexion réussie. */
