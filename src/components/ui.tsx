@@ -42,7 +42,7 @@ export function StatCard({ label, value, hint }: { label: string; value: React.R
     <div className="card">
       <p className="text-sm text-ink-soft">{label}</p>
       <p className="mt-1 font-display text-3xl font-semibold text-navy">{value}</p>
-      {hint ? <p className="mt-1 text-xs text-gray-400">{hint}</p> : null}
+      {hint ? <p className="mt-1 text-xs text-gray-500">{hint}</p> : null}
     </div>
   );
 }

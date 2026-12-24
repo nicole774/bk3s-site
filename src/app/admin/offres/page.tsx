@@ -70,7 +70,7 @@ export default async function AdminOffersPage({ searchParams }: { searchParams: 
                   <tr key={offer.id} className="border-b border-gray-100">
                     <td className="td">
                       <Link href={`/offres/${offer.id}`} className="font-medium text-navy hover:text-gold-text">{offer.title}</Link>
-                      <span className="block text-xs text-gray-400">{offer.reference}</span>
+                      <span className="block text-xs text-gray-500">{offer.reference}</span>
                     </td>
                     <td className="td text-ink-soft">{offer.company.name}</td>
                     <td className="td text-ink-soft">{CONTRACT_LABELS[offer.contractType]}</td>

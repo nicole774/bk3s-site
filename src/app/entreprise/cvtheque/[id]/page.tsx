@@ -138,7 +138,7 @@ export default async function CvthequeProfilePage({ params }: Props) {
             ) : (
               <EmptyState title="Aucun CV déposé" />
             )}
-            <p className="mt-3 text-xs text-gray-400">
+            <p className="mt-3 text-xs text-gray-500">
               Ce candidat a autorisé la consultation de son profil dans la CVthèque. Ses coordonnées directes ne sont
               pas publiées ; pour le contacter, passez par BK Dimension 3S Consulting.
             </p>

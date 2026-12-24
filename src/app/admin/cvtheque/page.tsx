@@ -92,7 +92,7 @@ export default async function AdminCvthequePage({ searchParams }: { searchParams
                   <span key={skill} className="rounded-full bg-cream px-2 py-0.5 text-xs text-ink-soft">{skill}</span>
                 ))}
               </div>
-              <p className="mt-2 text-xs text-gray-400">{AVAILABILITY_LABELS[profile.availability]} · {profile.experienceYears} an(s)</p>
+              <p className="mt-2 text-xs text-gray-500">{AVAILABILITY_LABELS[profile.availability]} · {profile.experienceYears} an(s)</p>
               {profile.documents.length > 0 ? (
                 <a
                   href={`/api/documents/${profile.documents[0].id}`}
@@ -102,7 +102,7 @@ export default async function AdminCvthequePage({ searchParams }: { searchParams
                   Voir le CV
                 </a>
               ) : (
-                <p className="mt-2 text-xs text-gray-400">Aucun CV déposé</p>
+                <p className="mt-2 text-xs text-gray-500">Aucun CV déposé</p>
               )}
             </div>
           ))}

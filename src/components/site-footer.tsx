@@ -20,7 +20,7 @@ export function SiteFooter() {
         </div>
 
         <div>
-          <h4 className="text-gold-light">Navigation</h4>
+          <h2 className="text-gold-light">Navigation</h2>
           <ul className="mt-4 space-y-2 text-sm text-white/70">
             <li><Link href="/" className="hover:text-gold-light">Accueil</Link></li>
             <li><Link href="/a-propos" className="hover:text-gold-light">À propos</Link></li>
@@ -33,7 +33,7 @@ export function SiteFooter() {
         </div>
 
         <div>
-          <h4 className="text-gold-light">Espaces en ligne</h4>
+          <h2 className="text-gold-light">Espaces en ligne</h2>
           <ul className="mt-4 space-y-2 text-sm text-white/70">
             <li><Link href="/inscription" className="hover:text-gold-light">Créer un compte candidat</Link></li>
             <li><Link href="/connexion" className="hover:text-gold-light">Connexion</Link></li>
@@ -44,7 +44,7 @@ export function SiteFooter() {
         </div>
 
         <div>
-          <h4 className="text-gold-light">Contact</h4>
+          <h2 className="text-gold-light">Contact</h2>
           <ul className="mt-4 space-y-2 text-sm text-white/70">
             <li>Siège social — {SITE.city}</li>
             {SITE.phones.map((p) => (

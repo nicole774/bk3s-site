@@ -39,7 +39,7 @@ export default async function NotificationsPage() {
                     <p className="text-sm font-semibold text-ink">{n.title}</p>
                     {n.body ? <p className="mt-0.5 text-sm text-ink-soft">{n.body}</p> : null}
                   </div>
-                  <span className="shrink-0 text-xs text-gray-400">{formatDateTime(n.createdAt)}</span>
+                  <span className="shrink-0 text-xs text-gray-500">{formatDateTime(n.createdAt)}</span>
                 </div>
               </li>
             ))}

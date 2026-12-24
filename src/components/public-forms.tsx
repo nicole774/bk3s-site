@@ -4,14 +4,15 @@ import { useActionState } from "react";
 
 import { sendContactMessage, submitServiceRequest, type PublicFormState } from "@/app/actions/public";
 import { SubmitButton } from "@/components/submit-button";
+import { ActionForm } from "@/components/action-form";
 import { FormMessages } from "@/components/form-messages";
 import { SERVICES } from "@/lib/constants";
 
 export function ContactForm() {
-  const [state, action] = useActionState<PublicFormState, FormData>(sendContactMessage, null);
+  const [state, action, pending] = useActionState<PublicFormState, FormData>(sendContactMessage, null);
 
   return (
-    <form action={action} className="space-y-4">
+    <ActionForm action={action} state={state} pending={pending} className="space-y-4">
       <FormMessages state={state} />
       <div className="grid gap-4 sm:grid-cols-2">
         <div>
@@ -41,15 +42,15 @@ export function ContactForm() {
         <textarea id="message" name="message" rows={5} required className="input" />
       </div>
       <SubmitButton pendingLabel="Envoi…">Envoyer le message</SubmitButton>
-    </form>
+    </ActionForm>
   );
 }
 
 export function DevisForm({ defaultService }: { defaultService?: string }) {
-  const [state, action] = useActionState<PublicFormState, FormData>(submitServiceRequest, null);
+  const [state, action, pending] = useActionState<PublicFormState, FormData>(submitServiceRequest, null);
 
   return (
-    <form action={action} className="space-y-4">
+    <ActionForm action={action} state={state} pending={pending} className="space-y-4">
       <FormMessages state={state} />
       <div className="grid gap-4 sm:grid-cols-2">
         <div>
@@ -91,10 +92,10 @@ export function DevisForm({ defaultService }: { defaultService?: string }) {
         <textarea id="description" name="description" rows={5} required className="input" placeholder="Décrivez votre besoin : contexte, objectifs, ampleur…" />
       </div>
       <div>
-        <label htmlFor="attachment" className="label">Pièce jointe éventuelle <span className="font-normal text-gray-400">(PDF ou Word, 5 Mo max.)</span></label>
+        <label htmlFor="attachment" className="label">Pièce jointe éventuelle <span className="font-normal text-gray-500">(PDF ou Word, 5 Mo max.)</span></label>
         <input id="attachment" name="attachment" type="file" accept=".pdf,.doc,.docx" className="input py-1.5" />
       </div>
       <SubmitButton pendingLabel="Envoi…">Envoyer ma demande</SubmitButton>
-    </form>
+    </ActionForm>
   );
 }

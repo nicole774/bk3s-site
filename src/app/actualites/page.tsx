@@ -38,7 +38,7 @@ export default async function ActualitesPage() {
                   {article.category ? <Badge tone="navy" className="w-fit">{article.category}</Badge> : <span />}
                   <h2 className="mt-3 font-display text-lg font-semibold text-navy">{article.title}</h2>
                   {article.excerpt ? <p className="mt-2 flex-1 text-sm text-ink-soft">{article.excerpt}</p> : null}
-                  <p className="mt-4 text-xs text-gray-400">Publié le {formatDate(article.publishedAt)}</p>
+                  <p className="mt-4 text-xs text-gray-500">Publié le {formatDate(article.publishedAt)}</p>
                 </Link>
               ))}
             </div>

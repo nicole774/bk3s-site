@@ -13,6 +13,7 @@ import {
   type ProfileState,
 } from "@/app/actions/candidate";
 import { SubmitButton } from "@/components/submit-button";
+import { ActionForm } from "@/components/action-form";
 import { FormMessages } from "@/components/form-messages";
 import { AVAILABILITY_LABELS, EDUCATION_LEVELS, SECTORS } from "@/lib/constants";
 import { Availability } from "@prisma/client";
@@ -37,10 +38,10 @@ export type ProfileFormData = {
 };
 
 export function ProfileForm({ data }: { data: ProfileFormData }) {
-  const [state, action] = useActionState<ProfileState, FormData>(updateCandidateProfile, null);
+  const [state, action, pending] = useActionState<ProfileState, FormData>(updateCandidateProfile, null);
 
   return (
-    <form action={action} className="space-y-8">
+    <ActionForm action={action} state={state} pending={pending} className="space-y-8">
       <FormMessages state={state} />
 
       <fieldset className="space-y-4">
@@ -83,11 +84,11 @@ export function ProfileForm({ data }: { data: ProfileFormData }) {
         </div>
         <div className="grid gap-4 sm:grid-cols-2">
           <div>
-            <label htmlFor="skills" className="label">Compétences <span className="font-normal text-gray-400">(séparées par des virgules)</span></label>
+            <label htmlFor="skills" className="label">Compétences <span className="font-normal text-gray-500">(séparées par des virgules)</span></label>
             <input id="skills" name="skills" defaultValue={data.skills} className="input" placeholder="Comptabilité, SAP, reporting…" />
           </div>
           <div>
-            <label htmlFor="languages" className="label">Langues <span className="font-normal text-gray-400">(séparées par des virgules)</span></label>
+            <label htmlFor="languages" className="label">Langues <span className="font-normal text-gray-500">(séparées par des virgules)</span></label>
             <input id="languages" name="languages" defaultValue={data.languages} className="input" placeholder="Français, Anglais…" />
           </div>
         </div>
@@ -126,7 +127,7 @@ export function ProfileForm({ data }: { data: ProfileFormData }) {
         <div>
           <label htmlFor="experiences" className="label">
             Expériences professionnelles{" "}
-            <span className="font-normal text-gray-400">(une par ligne : Poste | Entreprise | Période | Description)</span>
+            <span className="font-normal text-gray-500">(une par ligne : Poste | Entreprise | Période | Description)</span>
           </label>
           <textarea
             id="experiences"
@@ -140,7 +141,7 @@ export function ProfileForm({ data }: { data: ProfileFormData }) {
         <div>
           <label htmlFor="educations" className="label">
             Formations &amp; diplômes{" "}
-            <span className="font-normal text-gray-400">(une par ligne : Diplôme | Établissement | Année)</span>
+            <span className="font-normal text-gray-500">(une par ligne : Diplôme | Établissement | Année)</span>
           </label>
           <textarea
             id="educations"
@@ -169,15 +170,15 @@ export function ProfileForm({ data }: { data: ProfileFormData }) {
       </fieldset>
 
       <SubmitButton pendingLabel="Enregistrement…">Enregistrer mon profil</SubmitButton>
-    </form>
+    </ActionForm>
   );
 }
 
 export function CvUploadForm() {
-  const [state, action] = useActionState<ProfileState, FormData>(uploadDocument, null);
+  const [state, action, pending] = useActionState<ProfileState, FormData>(uploadDocument, null);
 
   return (
-    <form action={action} className="space-y-3">
+    <ActionForm action={action} state={state} pending={pending} className="space-y-3">
       <FormMessages state={state} />
       <div className="grid gap-3 sm:grid-cols-[1fr_180px]">
         <input type="file" name="file" required accept=".pdf,.doc,.docx" className="input py-1.5" aria-label="Fichier" />
@@ -190,7 +191,7 @@ export function CvUploadForm() {
       </div>
       <SubmitButton pendingLabel="Dépôt…">Déposer le document</SubmitButton>
       <p className="text-xs text-gray-500">PDF ou Word, 5 Mo maximum.</p>
-    </form>
+    </ActionForm>
   );
 }
 
@@ -224,9 +225,9 @@ export function WithdrawButton({ applicationId }: { applicationId: string }) {
 }
 
 export function ChangePasswordForm() {
-  const [state, action] = useActionState<ProfileState, FormData>(changePassword, null);
+  const [state, action, pending] = useActionState<ProfileState, FormData>(changePassword, null);
   return (
-    <form action={action} className="space-y-4">
+    <ActionForm action={action} state={state} pending={pending} className="space-y-4">
       <FormMessages state={state} />
       <div>
         <label htmlFor="current" className="label">Mot de passe actuel</label>
@@ -243,14 +244,14 @@ export function ChangePasswordForm() {
         </div>
       </div>
       <SubmitButton pendingLabel="Modification…">Changer mon mot de passe</SubmitButton>
-    </form>
+    </ActionForm>
   );
 }
 
 export function DeleteAccountForm() {
-  const [state, action] = useActionState<ProfileState, FormData>(deleteMyAccount, null);
+  const [state, action, pending] = useActionState<ProfileState, FormData>(deleteMyAccount, null);
   return (
-    <form action={action} className="space-y-4">
+    <ActionForm action={action} state={state} pending={pending} className="space-y-4">
       <FormMessages state={state} />
       <p className="text-sm text-ink-soft">
         La suppression de votre compte entraîne la suppression définitive de votre profil, de vos CV et de vos
@@ -265,6 +266,6 @@ export function DeleteAccountForm() {
         Je comprends que cette action est définitive.
       </label>
       <SubmitButton className="btn-danger" pendingLabel="Suppression…">Supprimer définitivement mon compte</SubmitButton>
-    </form>
+    </ActionForm>
   );
 }

@@ -49,7 +49,7 @@ export default async function CandidatCvPage() {
                     {doc.filename}
                     {doc.isPrimary ? <Badge tone="gold">Principal</Badge> : null}
                   </p>
-                  <p className="text-xs text-gray-400">
+                  <p className="text-xs text-gray-500">
                     {TYPE_LABELS[doc.type]} · {formatFileSize(doc.size)} · déposé le {formatDate(doc.createdAt)}
                   </p>
                 </div>
