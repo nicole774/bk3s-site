@@ -2,7 +2,7 @@
 
 import { prisma } from "@/lib/db";
 import { notifyAdminTeam } from "@/lib/notify";
-import { str, optionalStr } from "@/lib/utils";
+import { str, optionalStr, MAX_UPLOAD } from "@/lib/utils";
 
 export type PublicFormState = { error?: string; success?: string } | null;
 
@@ -43,7 +43,7 @@ export async function submitServiceRequest(_prev: PublicFormState, formData: For
   let attachmentName: string | null = null;
   let attachmentMime: string | null = null;
   if (attachment instanceof File && attachment.size > 0) {
-    if (attachment.size > 5 * 1024 * 1024) return { error: "Pièce jointe trop volumineuse (maximum 5 Mo)." };
+    if (attachment.size > MAX_UPLOAD) return { error: "Pièce jointe trop volumineuse : 4 Mo maximum. Compressez-la ou enregistrez-la en PDF." };
     attachmentData = new Uint8Array(await attachment.arrayBuffer());
     attachmentName = attachment.name;
     attachmentMime = attachment.type;

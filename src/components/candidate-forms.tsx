@@ -190,7 +190,7 @@ export function CvUploadForm() {
         </select>
       </div>
       <SubmitButton pendingLabel="Dépôt…">Déposer le document</SubmitButton>
-      <p className="text-xs text-gray-500">PDF ou Word, 5 Mo maximum.</p>
+      <p className="text-xs text-gray-500">PDF ou Word, 4 Mo maximum.</p>
     </ActionForm>
   );
 }
