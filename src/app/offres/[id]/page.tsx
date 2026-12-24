@@ -75,7 +75,10 @@ export default async function OffreDetailPage({ params }: Props) {
 
   return (
     <>
-      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }} />
+      <script type="application/ld+json" dangerouslySetInnerHTML={{
+          // « < » échappé : un titre d'offre contenant « </script> » ne peut pas sortir de la balise.
+          __html: JSON.stringify(jsonLd).replace(/</g, "\\u003c"),
+        }} />
 
       <section className="bg-navy-deep py-14 text-white">
         <div className="container-bk">
