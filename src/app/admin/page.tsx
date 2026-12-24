@@ -6,8 +6,42 @@ import { formatDateTime } from "@/lib/utils";
 import { StatCard } from "@/components/ui";
 import { DashboardTitle } from "@/components/dashboard-shell";
 
+/** Tableau de bord de l'éditeur (§32) : uniquement les contenus qu'il gère. */
+async function EditorDashboard() {
+  const [formations, publishedFormations, draftFormations, articles, publishedArticles, draftArticles] = await Promise.all([
+    prisma.formation.count({ where: { status: { not: "ARCHIVED" } } }),
+    prisma.formation.count({ where: { status: "PUBLISHED" } }),
+    prisma.formation.count({ where: { status: "DRAFT" } }),
+    prisma.newsArticle.count({ where: { status: { not: "ARCHIVED" } } }),
+    prisma.newsArticle.count({ where: { status: "PUBLISHED" } }),
+    prisma.newsArticle.count({ where: { status: "DRAFT" } }),
+  ]);
+
+  return (
+    <>
+      <DashboardTitle title="Tableau de bord" description="Les contenus publiés sur le site : formations et actualités." />
+      <div className="grid gap-4 sm:grid-cols-2">
+        <div className="card">
+          <p className="eyebrow">Formations</p>
+          <p className="mt-1 font-display text-3xl font-semibold text-navy">{formations}</p>
+          <p className="mt-1 text-sm text-ink-soft">{publishedFormations} publiée(s) · {draftFormations} brouillon(s)</p>
+          <Link href="/admin/formations" className="mt-4 inline-block text-sm font-semibold text-navy underline">Gérer les formations</Link>
+        </div>
+        <div className="card">
+          <p className="eyebrow">Actualités</p>
+          <p className="mt-1 font-display text-3xl font-semibold text-navy">{articles}</p>
+          <p className="mt-1 text-sm text-ink-soft">{publishedArticles} publiée(s) · {draftArticles} brouillon(s)</p>
+          <Link href="/admin/actualites" className="mt-4 inline-block text-sm font-semibold text-navy underline">Gérer les actualités</Link>
+        </div>
+      </div>
+    </>
+  );
+}
+
 export default async function AdminDashboard() {
-  await requireRole("ADMIN", "CONSULTANT", "EDITOR");
+  const user = await requireRole("ADMIN", "CONSULTANT", "EDITOR");
+  // §32 : l'éditeur ne voit ni les indicateurs de recrutement et commerciaux, ni le journal d'audit.
+  if (user.role === "EDITOR") return <EditorDashboard />;
 
   const [users, candidates, companies, offers, publishedOffers, applications, cvtheque, pendingOffers, pendingCompanies, newRequests, newMessages, audit] =
     await Promise.all([
