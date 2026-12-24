@@ -2,7 +2,7 @@
 
 import { prisma } from "@/lib/db";
 import { notifyAdminTeam } from "@/lib/notify";
-import { str, optionalStr, MAX_UPLOAD } from "@/lib/utils";
+import { str, optionalStr, validateUpload } from "@/lib/utils";
 
 export type PublicFormState = { error?: string; success?: string } | null;
 
@@ -43,7 +43,10 @@ export async function submitServiceRequest(_prev: PublicFormState, formData: For
   let attachmentName: string | null = null;
   let attachmentMime: string | null = null;
   if (attachment instanceof File && attachment.size > 0) {
-    if (attachment.size > MAX_UPLOAD) return { error: "Pièce jointe trop volumineuse : 4 Mo maximum. Compressez-la ou enregistrez-la en PDF." };
+    // Même contrôle que pour les CV : PDF ou Word, 4 Mo maximum. Sans lui, un fichier HTML
+    // déguisé pouvait s'exécuter dans le navigateur de l'équipe à l'ouverture.
+    const invalid = validateUpload(attachment);
+    if (invalid) return { error: invalid };
     attachmentData = new Uint8Array(await attachment.arrayBuffer());
     attachmentName = attachment.name;
     attachmentMime = attachment.type;

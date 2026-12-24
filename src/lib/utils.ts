@@ -43,9 +43,12 @@ export function generateOfferReference() {
   return `BK3S-${year}-${rand}`;
 }
 
+/** Formats de logo acceptés. Pas de SVG : il peut contenir du script. */
+export const LOGO_MIME = ["image/png", "image/jpeg", "image/webp"];
+
 /** 4 Mo : au-delà, la requête dépasse ce qu'accepte une fonction Vercel (4,5 Mo). */
 export const MAX_UPLOAD = 4 * 1024 * 1024;
-const ALLOWED_MIME = [
+export const ALLOWED_MIME = [
   "application/pdf",
   "application/msword",
   "application/vnd.openxmlformats-officedocument.wordprocessingml.document",

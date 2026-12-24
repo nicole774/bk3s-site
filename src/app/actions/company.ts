@@ -4,7 +4,7 @@ import { revalidatePath } from "next/cache";
 import { prisma } from "@/lib/db";
 import { getCurrentUser, logAction } from "@/lib/auth";
 import { notifyAdminTeam, notify as notifyUser } from "@/lib/notify";
-import { str, optionalStr, generateOfferReference } from "@/lib/utils";
+import { str, optionalStr, generateOfferReference, LOGO_MIME } from "@/lib/utils";
 import { APPLICATION_STATUS_LABELS } from "@/lib/constants";
 import type { ContractType, OfferStatus, ApplicationStatus } from "@prisma/client";
 
@@ -37,7 +37,7 @@ export async function updateCompany(_prev: CompanyState, formData: FormData): Pr
 
   if (logo instanceof File && logo.size > 0) {
     if (logo.size > 2 * 1024 * 1024) return { error: "Logo trop volumineux (maximum 2 Mo)." };
-    if (!logo.type.startsWith("image/")) return { error: "Le logo doit être une image." };
+    if (!LOGO_MIME.includes(logo.type)) return { error: "Le logo doit être une image PNG, JPEG ou WebP." };
     data.logo = new Uint8Array(await logo.arrayBuffer());
     data.logoMime = logo.type;
   }
