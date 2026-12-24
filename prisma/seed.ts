@@ -2,19 +2,46 @@
  * Données de démonstration de la plateforme BK Dimension 3S Consulting.
  * Usage : npm run seed
  *
- * Comptes créés (mots de passe à changer en production !) :
- *  - admin@bk3sconsulting.com      / Bk3sAdmin@2026   (administrateur)
- *  - consultant@bk3sconsulting.com / Bk3sConsult@2026 (consultant)
- *  - recruteur@entreprise-demo.bf  / Recruteur@2026   (entreprise validée)
- *  - aline.candidat@demo.bf        / Candidat@2026    (candidat)
- *  - ibrahim.candidat@demo.bf      / Candidat@2026    (candidat)
+ * ATTENTION : ce script EFFACE TOUTE LA BASE avant de la remplir. Il refuse de
+ * tourner sans la variable SEED_EFFACER_LA_BASE=oui, pour ne jamais vider la
+ * base de production par erreur. Usage, sur une base de développement :
+ *   $env:SEED_EFFACER_LA_BASE="oui"; npm run seed
+ *
+ * Les mots de passe des comptes de démonstration sont tirés au hasard à chaque
+ * exécution et affichés à la fin : aucun mot de passe n'est écrit dans le dépôt.
  */
+import { randomInt } from "node:crypto";
 import { PrismaClient } from "@prisma/client";
 import bcrypt from "bcryptjs";
 
 const prisma = new PrismaClient();
 
+/** Mot de passe aléatoire lisible, au format XXXX-XXXX-XXXX. */
+function randomPassword() {
+  const alphabet = "ABCDEFGHJKMNPQRSTUVWXYZabcdefghjkmnpqrstuvwxyz23456789";
+  const groups = Array.from({ length: 3 }, () =>
+    Array.from({ length: 4 }, () => alphabet[randomInt(alphabet.length)]).join(""),
+  );
+  return groups.join("-");
+}
+
+const passwords = {
+  admin: randomPassword(),
+  consultant: randomPassword(),
+  editor: randomPassword(),
+  company: randomPassword(),
+  candidate: randomPassword(),
+};
+
 async function main() {
+  if (process.env.SEED_EFFACER_LA_BASE !== "oui") {
+    console.error(
+      "Refusé : ce script efface toute la base. Sur une base de développement uniquement, relancez avec\n" +
+        '  $env:SEED_EFFACER_LA_BASE="oui"; npm run seed',
+    );
+    process.exit(1);
+  }
+
   console.log("Suppression des données existantes…");
   await prisma.auditLog.deleteMany();
   await prisma.notification.deleteMany();
@@ -37,7 +64,7 @@ async function main() {
     data: [
       {
         email: "admin@bk3sconsulting.com",
-        passwordHash: hash("Bk3sAdmin@2026"),
+        passwordHash: hash(passwords.admin),
         firstName: "Bertrand",
         lastName: "KABORE",
         phone: "(226) 70 94 60 96",
@@ -45,7 +72,7 @@ async function main() {
       },
       {
         email: "consultant@bk3sconsulting.com",
-        passwordHash: hash("Bk3sConsult@2026"),
+        passwordHash: hash(passwords.consultant),
         firstName: "Awa",
         lastName: "TRAORE",
         phone: "(226) 70 54 32 55",
@@ -53,7 +80,7 @@ async function main() {
       },
       {
         email: "editeur@bk3sconsulting.com",
-        passwordHash: hash("Bk3sEditeur@2026"),
+        passwordHash: hash(passwords.editor),
         firstName: "Salif",
         lastName: "OUEDRAOGO",
         role: "EDITOR",
@@ -65,7 +92,7 @@ async function main() {
   const companyOwner = await prisma.user.create({
     data: {
       email: "recruteur@entreprise-demo.bf",
-      passwordHash: hash("Recruteur@2026"),
+      passwordHash: hash(passwords.company),
       firstName: "Clarisse",
       lastName: "ZOUNGRANA",
       phone: "(226) 76 00 25 60",
@@ -216,7 +243,7 @@ async function main() {
   const aline = await prisma.user.create({
     data: {
       email: "aline.candidat@demo.bf",
-      passwordHash: hash("Candidat@2026"),
+      passwordHash: hash(passwords.candidate),
       firstName: "Aline",
       lastName: "KONE",
       phone: "(226) 65 67 66 58",
@@ -250,7 +277,7 @@ async function main() {
   const ibrahim = await prisma.user.create({
     data: {
       email: "ibrahim.candidat@demo.bf",
-      passwordHash: hash("Candidat@2026"),
+      passwordHash: hash(passwords.candidate),
       firstName: "Ibrahim",
       lastName: "SAWADOGO",
       phone: "(226) 70 12 34 56",
@@ -277,7 +304,7 @@ async function main() {
   await prisma.user.create({
     data: {
       email: "fatou.candidat@demo.bf",
-      passwordHash: hash("Candidat@2026"),
+      passwordHash: hash(passwords.candidate),
       firstName: "Fatoumata",
       lastName: "DIALLO",
       role: "CANDIDATE",
@@ -424,10 +451,12 @@ async function main() {
   });
 
   console.log("✅ Données de démonstration créées avec succès.");
-  console.log("   Admin      : admin@bk3sconsulting.com / Bk3sAdmin@2026");
-  console.log("   Consultant : consultant@bk3sconsulting.com / Bk3sConsult@2026");
-  console.log("   Entreprise : recruteur@entreprise-demo.bf / Recruteur@2026");
-  console.log("   Candidats  : aline.candidat@demo.bf, ibrahim.candidat@demo.bf / Candidat@2026");
+  console.log("   Mots de passe générés pour cette exécution (notez-les, ils ne sont enregistrés nulle part) :");
+  console.log(`   Admin      : admin@bk3sconsulting.com / ${passwords.admin}`);
+  console.log(`   Consultant : consultant@bk3sconsulting.com / ${passwords.consultant}`);
+  console.log(`   Éditeur    : editeur@bk3sconsulting.com / ${passwords.editor}`);
+  console.log(`   Entreprise : recruteur@entreprise-demo.bf / ${passwords.company}`);
+  console.log(`   Candidats  : aline, ibrahim et fatou (…candidat@demo.bf) / ${passwords.candidate}`);
 }
 
 main()
