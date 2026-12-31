@@ -21,7 +21,7 @@ export async function GET(req: NextRequest) {
 
   const users = await prisma.user.count();
 
-  // Ménage quotidien : purge des tentatives de connexion de plus de 30 jours
+  // Ménage quotidien : purge des tentatives de connexion et des envois de formulaires de plus de 30 jours
   const purged = await prisma.loginAttempt.deleteMany({
     where: { createdAt: { lt: new Date(Date.now() - 30 * 24 * 60 * 60 * 1000) } },
   });

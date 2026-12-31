@@ -4,6 +4,7 @@ import { useActionState } from "react";
 
 import { sendContactMessage, submitServiceRequest, type PublicFormState } from "@/app/actions/public";
 import { SubmitButton } from "@/components/submit-button";
+import { HoneypotField } from "@/components/honeypot-field";
 import { ActionForm } from "@/components/action-form";
 import { FormMessages } from "@/components/form-messages";
 import { SERVICES } from "@/lib/constants";
@@ -41,6 +42,7 @@ export function ContactForm() {
         <label htmlFor="message" className="label">Votre message *</label>
         <textarea id="message" name="message" rows={5} required className="input" />
       </div>
+      <HoneypotField />
       <SubmitButton pendingLabel="Envoi…">Envoyer le message</SubmitButton>
     </ActionForm>
   );
@@ -92,9 +94,10 @@ export function DevisForm({ defaultService }: { defaultService?: string }) {
         <textarea id="description" name="description" rows={5} required className="input" placeholder="Décrivez votre besoin : contexte, objectifs, ampleur…" />
       </div>
       <div>
-        <label htmlFor="attachment" className="label">Pièce jointe éventuelle <span className="font-normal text-gray-500">(PDF ou Word, 5 Mo max.)</span></label>
+        <label htmlFor="attachment" className="label">Pièce jointe éventuelle <span className="font-normal text-gray-500">(PDF ou Word, 4 Mo max.)</span></label>
         <input id="attachment" name="attachment" type="file" accept=".pdf,.doc,.docx" className="input py-1.5" />
       </div>
+      <HoneypotField />
       <SubmitButton pendingLabel="Envoi…">Envoyer ma demande</SubmitButton>
     </ActionForm>
   );

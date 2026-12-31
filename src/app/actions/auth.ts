@@ -3,7 +3,7 @@
 import { redirect } from "next/navigation";
 import { prisma } from "@/lib/db";
 import { createSession, destroySession, hashPassword, verifyPassword } from "@/lib/auth";
-import { clientIpHash, loginBlocked, recordFailedLogin, clearLoginFailures } from "@/lib/rate-limit";
+import { clientIpHash, loginBlocked, recordFailedLogin, clearLoginFailures, filledByBot, tooManySubmissions } from "@/lib/rate-limit";
 import { notifyAdminTeam } from "@/lib/notify";
 import { str, optionalStr } from "@/lib/utils";
 
@@ -41,6 +41,12 @@ export async function registerCandidate(_prev: AuthState, formData: FormData): P
   if (password.length < 8) return { error: "Le mot de passe doit contenir au moins 8 caractères.", field: "password" };
   if (password !== confirm) return { error: "Les deux mots de passe ne correspondent pas : saisissez le même dans les deux champs.", field: "confirm" };
   if (!terms) return { error: "Cochez la case pour accepter les conditions d'utilisation et la politique de confidentialité.", field: "terms" };
+
+  // Anti-spam : champ piège rempli (robot) ou trop d'inscriptions depuis cette connexion.
+  if (filledByBot(formData)) return { error: "Inscription impossible. Réessayez plus tard ou contactez-nous." };
+  if (await tooManySubmissions("inscription")) {
+    return { error: "Plusieurs comptes ont déjà été créés depuis cette connexion. Réessayez dans une heure, ou contactez-nous." };
+  }
 
   const existing = await prisma.user.findUnique({ where: { email } });
   if (existing) return { error: "Un compte existe déjà avec cette adresse e-mail. Connectez-vous, ou utilisez « Mot de passe oublié ? » sur la page de connexion.", field: "email" };
@@ -83,6 +89,12 @@ export async function registerCompany(_prev: AuthState, formData: FormData): Pro
   if (password.length < 8) return { error: "Le mot de passe doit contenir au moins 8 caractères.", field: "password" };
   if (password !== confirm) return { error: "Les deux mots de passe ne correspondent pas : saisissez le même dans les deux champs.", field: "confirm" };
   if (!terms) return { error: "Cochez la case pour accepter les conditions d'utilisation et la politique de confidentialité.", field: "terms" };
+
+  // Anti-spam : champ piège rempli (robot) ou trop d'inscriptions depuis cette connexion.
+  if (filledByBot(formData)) return { error: "Inscription impossible. Réessayez plus tard ou contactez-nous." };
+  if (await tooManySubmissions("inscription")) {
+    return { error: "Plusieurs comptes ont déjà été créés depuis cette connexion. Réessayez dans une heure, ou contactez-nous." };
+  }
 
   const existing = await prisma.user.findUnique({ where: { email } });
   if (existing) return { error: "Un compte existe déjà avec cette adresse e-mail. Connectez-vous, ou utilisez « Mot de passe oublié ? » sur la page de connexion.", field: "email" };

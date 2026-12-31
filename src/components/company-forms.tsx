@@ -167,8 +167,8 @@ export function CompanyInfoForm({
           <input id="website" name="website" type="url" defaultValue={data.website ?? ""} className="input" />
         </div>
         <div>
-          <label htmlFor="logo" className="label">Logo <span className="font-normal text-gray-500">(image, 2 Mo max.{data.hasLogo ? " — un logo est déjà en place" : ""})</span></label>
-          <input id="logo" name="logo" type="file" accept="image/*" className="input py-1.5" />
+          <label htmlFor="logo" className="label">Logo <span className="font-normal text-gray-500">(PNG, JPEG ou WebP, 2 Mo max.{data.hasLogo ? " — un logo est déjà en place" : ""})</span></label>
+          <input id="logo" name="logo" type="file" accept="image/png,image/jpeg,image/webp" className="input py-1.5" />
         </div>
       </div>
       <div>

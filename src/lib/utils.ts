@@ -43,8 +43,12 @@ export function generateOfferReference() {
   return `BK3S-${year}-${rand}`;
 }
 
-const MAX_UPLOAD = 5 * 1024 * 1024; // 5 Mo
-const ALLOWED_MIME = [
+/** Formats de logo acceptés. Pas de SVG : il peut contenir du script. */
+export const LOGO_MIME = ["image/png", "image/jpeg", "image/webp"];
+
+/** 4 Mo : au-delà, la requête dépasse ce qu'accepte une fonction Vercel (4,5 Mo). */
+export const MAX_UPLOAD = 4 * 1024 * 1024;
+export const ALLOWED_MIME = [
   "application/pdf",
   "application/msword",
   "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
@@ -52,7 +56,7 @@ const ALLOWED_MIME = [
 
 export function validateUpload(file: File): string | null {
   if (file.size === 0) return "Fichier vide.";
-  if (file.size > MAX_UPLOAD) return "Fichier trop volumineux (maximum 5 Mo).";
+  if (file.size > MAX_UPLOAD) return "Fichier trop volumineux : 4 Mo maximum. Compressez-le ou enregistrez-le en PDF.";
   if (!ALLOWED_MIME.includes(file.type)) return "Format non autorisé (PDF ou Word uniquement).";
   return null;
 }
